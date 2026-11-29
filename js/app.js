@@ -278,7 +278,7 @@
       const item = (x, si, ii) => (pgEdit && pgEdit.s === si && pgEdit.i === ii) ? form(x, si, ii) : `<li class="pg-item"><div class="pg-r1"><span class="pg-name">${esc(x.name)}</span><span class="pg-st">${esc(x.status || "")}</span>${me ? `<button type="button" class="pg-edit" data-pgedit="${si}:${ii}" aria-label="編輯 ${esc(x.name)}">✎</button>` : ""}</div>${x.rank ? `<span class="pg-rank">${esc(x.rank)}</span>` : ""}${x.desc ? `<p class="pg-desc">${esc(x.desc)}</p>` : ""}<div class="pg-prog">${bar(x.pct)}</div></li>`;
       return `<section class="page progress-page">
         <div class="pg-head"><p class="eyebrow">DAVID · NOW</p><h1>目前專案進度</h1>${B.updated ? `<span class="pg-upd">更新：${esc(B.updated)}${pgLocal() ? "（這台裝置的版本）" : ""}</span>` : ""}</div>
-        <nav class="pg-go" aria-label="前往"><a href="#/office">🏢 辦公室</a><a href="#/">🏛 3D 藝廊</a></nav>
+        <nav class="pg-go" aria-label="前往">${PHONE ? "" : `<a href="#/office">🏢 辦公室</a>`}<a href="#/">🏛 3D 藝廊</a></nav>
         ${me && window.FaceLogin && !window.FaceLogin.enrolled() ? `<button type="button" class="pg-faceset" data-pgface>👤 這支手機還沒設定人臉：點這裡用前鏡頭設定（之後打開 App 就刷臉）</button>` : ""}
         ${(B.sections || []).map((s, si) => `<section class="pg-sec pg-${esc(s.key || "")}"><h2>${esc(s.title)}<small>${(s.items || []).length}</small>${me ? `<button type="button" class="pg-add" data-pgadd="${si}">＋ 新增</button>` : ""}</h2><ul>${(pgEdit && pgEdit.s === si && pgEdit.i === -1) ? form({}, si, -1) : ""}${(s.items || []).map((x, ii) => item(x, si, ii)).join("")}</ul></section>`).join("")}
         ${me ? `<div class="pg-foot"><button type="button" data-pgcopy>📋 複製給 Claude</button>${pgLocal() ? `<button type="button" data-pgreset>還原網站版</button>` : ""}<p>在這裡改的只存在這台手機。想讓所有裝置都一樣，按「複製給 Claude」貼給我。</p></div>` : ""}
@@ -515,7 +515,8 @@
   function render() {
     let hash = window.GUESTLIKE || window.GALLERYGUEST || (window.PERSONA === "aeris" && /^#?\/?office/.test(location.hash)) ? "" : location.hash.replace(/^#\/?/, "");
     if (window.VIEWER && !/^(overview|office|p\/)/.test(hash)) { hash = "overview"; if (location.hash !== "#/overview") history.replaceState(null, "", "#/overview"); }   // 客人：沒有 3D 藝廊 / 最新動態，一律回進度總覽   // 訪客永遠只看得到 3D 房子
-    const [seg, arg] = hash.split("/");
+    let [seg, arg] = hash.split("/");
+    if (PHONE && window.PERSONA === "david" && seg === "office") seg = "progress";   // 手機：辦公室就是「目前專案進度」卡片頁（可直接編輯）
     if (window.Gallery) window.Gallery.unmount();
     if (window.Gallery3D) window.Gallery3D.unmount();
     clearInterval(clockTimer);
