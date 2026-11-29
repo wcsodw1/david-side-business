@@ -1695,3 +1695,23 @@ html.phone .office-room .kpis b { font-size: 30px; }
 html.phone .office-room .kpis span { font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
 html.phone .office-room .kpis small { font-size: 15px; }
 html.phone .office-room .bezel [class*="head"] { letter-spacing: .08em; }
+
+/* 目前專案進度：直接編輯 / 新增 */
+.pg-r1 { position: relative; }
+.pg-edit { flex: none; width: 40px; height: 40px; margin: -6px -8px -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--hm-ink-2, #6b5a4a); font-size: 20px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pg-edit:active { background: #efe6d6; }
+.pg-add { margin-left: auto; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--hm-line, #d9ccb6); background: #fffdf8; color: var(--hm-orange, #8b1e3f); font: 700 13.5px var(--font); cursor: pointer; }
+.pg-add:active { background: #efe6d6; }
+.pg-editing { border: 2px solid var(--hm-orange, #8b1e3f) !important; }
+.pg-form { display: grid; gap: 12px; }
+.pg-form label { display: grid; gap: 5px; font: 600 13px var(--font); color: var(--hm-ink-2, #6b5a4a); letter-spacing: .03em; }
+.pg-form input, .pg-form select, .pg-form textarea { width: 100%; box-sizing: border-box; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--hm-line, #d9ccb6); background: #fff; color: var(--hm-ink, #2a1f17); font: 500 16px/1.5 var(--font); }   /* 16px：iPhone 不會因為字太小而自動放大 */
+.pg-form textarea { resize: vertical; min-height: 84px; }
+.pg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg-act { display: flex; gap: 10px; margin-top: 2px; }
+.pg-act button { flex: 1; padding: 13px 10px; border-radius: 999px; border: 1px solid var(--hm-line, #d9ccb6); background: transparent; color: var(--hm-ink, #2a1f17); font: 700 15px var(--font); cursor: pointer; }
+.pg-act .pg-save { flex: 2; border-color: var(--hm-orange, #8b1e3f); background: var(--hm-orange, #8b1e3f); color: #fff; }
+.pg-act .pg-del { flex: none; color: #9b2c2c; border-color: #e3c0c0; }
+.pg-foot { margin-top: 26px; display: grid; gap: 10px; }
+.pg-foot button { padding: 13px; border-radius: 999px; border: 1px solid var(--hm-line, #d9ccb6); background: #fffdf8; color: var(--hm-ink, #2a1f17); font: 700 14.5px var(--font); cursor: pointer; }
+.pg-foot p { margin: 4px 2px 0; font-size: 12.5px; line-height: 1.6; color: var(--hm-ink-2, #6b5a4a); }
