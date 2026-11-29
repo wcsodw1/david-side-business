@@ -238,6 +238,7 @@
 
   // ---- 目前專案進度（#/progress）：可直接在頁面上改 / 新增 / 刪除；存在這台裝置（localStorage），預設值來自 data/projects.js ----
   const PG_KEY = "dsb-progress", PG_SECS = ["top", "on", "todo", "block"], PG_LABEL = { top: "Main Job", on: "On-Process", todo: "TODO", block: "Block" }, PG_TITLE = { top: "🔝 Main Job (TOP)", on: "🔥 On-Process", todo: "📝 TODO", block: "🧱 Block" };
+  let pgFresh = null;   // 剛儲存的那一筆：重畫後捲到它並閃一下
   let pgEdit = null;   // { s: 區塊序號, i: 項目序號（-1 = 新增中） }
   const pgLocal = () => { try { return !!localStorage.getItem(PG_KEY); } catch (_) { return false; } };
   const pgBoard = () => { try { const t = localStorage.getItem(PG_KEY); if (t) { const b = JSON.parse(t); if (b && Array.isArray(b.sections)) return b; } } catch (_) {} return JSON.parse(JSON.stringify(SITE.progressBoard || { sections: [] })); };
@@ -246,18 +247,21 @@
   function bindProgress() {
     const again = () => { const y = scrollY; render(); scrollTo(0, y); };
     const pair = (v) => String(v).split(":").map(Number);
+    if (pgFresh) { const fr = $(".pg-fresh", app); pgFresh = null; if (fr) setTimeout(() => fr.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }
     $$("[data-pgedit]", app).forEach((b) => b.addEventListener("click", () => { const [s, i] = pair(b.dataset.pgedit); pgEdit = { s, i }; again(); }));
     $$("[data-pgadd]", app).forEach((b) => b.addEventListener("click", () => { pgEdit = { s: +b.dataset.pgadd, i: -1 }; again(); }));
     $$("[data-pgcancel]", app).forEach((b) => b.addEventListener("click", () => { pgEdit = null; again(); }));
     $$("[data-pgdel]", app).forEach((b) => b.addEventListener("click", () => { if (!confirm("刪除這個專案？")) return; const [s, i] = pair(b.dataset.pgdel), B = pgBoard(); if (B.sections[s]) B.sections[s].items.splice(i, 1); pgSave(B); pgEdit = null; again(); }));
     $$("[data-pgform]", app).forEach((f) => { f.addEventListener("submit", (e) => { e.preventDefault(); const [s, i] = pair(f.dataset.pgform), B = pgBoard(), name = f.name.value.trim(); if (!name) return;
       const it = { name, status: PG_LABEL[f.sec.value], rank: f.rank.value.trim(), pct: pgNormPct(f.pct.value), desc: f.desc.value.trim() };
-      let at = -1; if (i >= 0 && B.sections[s]) { if (B.sections[s].key === f.sec.value) at = i; B.sections[s].items.splice(i, 1); }   // 先拿掉舊的；同一區塊就放回原位置，換區塊就放到新區塊最後
+      if (i >= 0 && B.sections[s]) B.sections[s].items.splice(i, 1);   // 先拿掉舊的，更新過的一律跳到（新）區塊最上面
       let dst = B.sections.find((x) => x.key === f.sec.value); if (!dst) { dst = { key: f.sec.value, title: PG_TITLE[f.sec.value], items: [] }; B.sections.push(dst); B.sections.sort((a, c) => PG_SECS.indexOf(a.key) - PG_SECS.indexOf(c.key)); }
-      if (at >= 0) dst.items.splice(at, 0, it); else dst.items.push(it);
+      dst.items.unshift(it); pgFresh = { s: B.sections.indexOf(dst), i: 0 };
       pgSave(B); pgEdit = null; again(); }); });
     const pf = $("[data-pgface]", app); if (pf) pf.addEventListener("click", () => { const r = window.__faceEnroll && window.__faceEnroll(); if (r && r.then) r.then(again); });
     const cp = $("[data-pgcopy]", app); if (cp) cp.addEventListener("click", async () => { const txt = "progressBoard: " + JSON.stringify(pgBoard(), null, 2); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (_) {} document.body.removeChild(ta); } cp.textContent = ok ? "✓ 已複製，貼給 Claude 即可" : "複製失敗，請長按選取"; setTimeout(() => { cp.textContent = "📋 複製給 Claude"; }, 2500); });
+    const im = $("[data-pgimport]", app), box = $(".pg-imp", app); if (im && box) { im.addEventListener("click", () => { box.hidden = !box.hidden; if (!box.hidden) box.querySelector("textarea").focus(); });
+      box.querySelector("[data-pgimpgo]").addEventListener("click", () => { const t = box.querySelector("textarea").value, a0 = t.indexOf("{"), b0 = t.lastIndexOf("}"); let B = null; try { B = JSON.parse(t.slice(a0, b0 + 1)); } catch (_) {} if (!B || !Array.isArray(B.sections)) { alert("看不懂這段內容，請貼上「複製給 Claude」複製出來的整段文字"); return; } if (!confirm("用貼上的內容取代這台裝置目前的進度？")) return; try { localStorage.setItem(PG_KEY, JSON.stringify(B)); } catch (_) {} pgEdit = null; again(); }); }
     const rs = $("[data-pgreset]", app); if (rs) rs.addEventListener("click", () => { if (!confirm("還原成網站上的版本？這台裝置上改的會消失。")) return; try { localStorage.removeItem(PG_KEY); } catch (_) {} pgEdit = null; again(); });
   }
   const views = {
@@ -275,13 +279,13 @@
           <label>說明 / 目前狀況<textarea name="desc" rows="3" placeholder="今天做了什麼、卡在哪、下一步">${esc(x.desc || "")}</textarea></label>
           <div class="pg-act"><button type="submit" class="pg-save">儲存</button><button type="button" data-pgcancel>取消</button>${ii >= 0 ? `<button type="button" class="pg-del" data-pgdel="${si}:${ii}">刪除</button>` : ""}</div>
         </form></li>`;
-      const item = (x, si, ii) => (pgEdit && pgEdit.s === si && pgEdit.i === ii) ? form(x, si, ii) : `<li class="pg-item"><div class="pg-r1"><span class="pg-name">${esc(x.name)}</span><span class="pg-st">${esc(x.status || "")}</span>${me ? `<button type="button" class="pg-edit" data-pgedit="${si}:${ii}" aria-label="編輯 ${esc(x.name)}">✎</button>` : ""}</div>${x.rank ? `<span class="pg-rank">${esc(x.rank)}</span>` : ""}${x.desc ? `<p class="pg-desc">${esc(x.desc)}</p>` : ""}<div class="pg-prog">${bar(x.pct)}</div></li>`;
+      const item = (x, si, ii) => (pgEdit && pgEdit.s === si && pgEdit.i === ii) ? form(x, si, ii) : `<li class="pg-item${pgFresh && pgFresh.s === si && pgFresh.i === ii ? " pg-fresh" : ""}"><div class="pg-r1"><span class="pg-name">${esc(x.name)}</span><span class="pg-st">${esc(x.status || "")}</span>${me ? `<button type="button" class="pg-edit" data-pgedit="${si}:${ii}" aria-label="編輯 ${esc(x.name)}">✎</button>` : ""}</div>${x.rank ? `<span class="pg-rank">${esc(x.rank)}</span>` : ""}${x.desc ? `<p class="pg-desc">${esc(x.desc)}</p>` : ""}<div class="pg-prog">${bar(x.pct)}</div></li>`;
       return `<section class="page progress-page">
         <div class="pg-head"><p class="eyebrow">DAVID · NOW</p><h1>目前專案進度</h1>${B.updated ? `<span class="pg-upd">更新：${esc(B.updated)}${pgLocal() ? "（這台裝置的版本）" : ""}</span>` : ""}</div>
         <nav class="pg-go" aria-label="前往">${PHONE ? "" : `<a href="#/office">🏢 辦公室</a>`}<a href="#/">🏛 3D 藝廊</a></nav>
         ${me && window.FaceLogin && !window.FaceLogin.enrolled() ? `<button type="button" class="pg-faceset" data-pgface>👤 這支手機還沒設定人臉：點這裡用前鏡頭設定（之後打開 App 就刷臉）</button>` : ""}
         ${(B.sections || []).map((s, si) => `<section class="pg-sec pg-${esc(s.key || "")}"><h2>${esc(s.title)}<small>${(s.items || []).length}</small>${me ? `<button type="button" class="pg-add" data-pgadd="${si}">＋ 新增</button>` : ""}</h2><ul>${(pgEdit && pgEdit.s === si && pgEdit.i === -1) ? form({}, si, -1) : ""}${(s.items || []).map((x, ii) => item(x, si, ii)).join("")}</ul></section>`).join("")}
-        ${me ? `<div class="pg-foot"><button type="button" data-pgcopy>📋 複製給 Claude</button>${pgLocal() ? `<button type="button" data-pgreset>還原網站版</button>` : ""}<p>在這裡改的只存在這台手機。想讓所有裝置都一樣，按「複製給 Claude」貼給我。</p></div>` : ""}
+        ${me ? `<div class="pg-foot"><button type="button" data-pgcopy>📋 複製給 Claude</button><button type="button" data-pgimport>📥 貼上還原（從別台 / 舊 App 複製過來）</button><div class="pg-imp" hidden><textarea rows="5" placeholder="把「複製給 Claude」複製的內容貼在這裡" aria-label="貼上進度資料"></textarea><button type="button" data-pgimpgo>匯入</button></div>${pgLocal() ? `<button type="button" data-pgreset>還原網站版</button>` : ""}<p>在這裡改的只存在這台手機。想讓所有裝置都一樣，按「複製給 Claude」貼給我。</p></div>` : ""}
       </section>`;
     },
 

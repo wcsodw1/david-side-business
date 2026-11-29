@@ -1716,3 +1716,8 @@ html.phone .office-room .bezel [class*="head"] { letter-spacing: .08em; }
 .pg-foot button { padding: 13px; border-radius: 999px; border: 1px solid var(--hm-line, #d9ccb6); background: #fffdf8; color: var(--hm-ink, #2a1f17); font: 700 14.5px var(--font); cursor: pointer; }
 .pg-foot p { margin: 4px 2px 0; font-size: 12.5px; line-height: 1.6; color: var(--hm-ink-2, #6b5a4a); }
 .pg-faceset { display: block; width: 100%; margin: 12px 0 0; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--hm-orange, #8b1e3f); background: #fff6ee; color: var(--hm-orange, #8b1e3f); font: 700 14.5px/1.5 var(--font); text-align: left; cursor: pointer; }
+.pg-fresh { animation: pgFresh 2.2s ease-out; }
+@keyframes pgFresh { 0% { box-shadow: 0 0 0 3px var(--hm-orange, #8b1e3f), 0 8px 20px -16px rgba(42,31,23,.45); background: #fff1e4; } 100% { box-shadow: 0 8px 20px -16px rgba(42,31,23,.45); background: #fffdf8; } }
+.pg-imp { display: grid; gap: 8px; }
+.pg-imp[hidden] { display: none; }
+.pg-imp textarea { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; border: 1px solid var(--hm-line, #d9ccb6); background: #fff; font: 500 16px/1.5 var(--font); }
