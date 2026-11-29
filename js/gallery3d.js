@@ -1794,7 +1794,7 @@
 
     /* ----- 人物 ----- */
     const GUEST = !!window.GUESTLIKE, AGENT = window.PERSONA === "agent", GG = !!window.GALLERYGUEST;   // 訪客（含房仲 David）：只能在二樓房間走動，屋外全黑、看不到；仍可用各種視角
-    const av = (GUEST || GG) && !AGENT ? buildAvatar(THREE, window.Faces ? window.Faces.opts(window.GUEST_AVATAR === "albert" ? "albert" : "guest") : undefined) : window.PERSONA === "aeris" && window.Aeris ? window.Aeris.buildPlayer(THREE, (o) => buildAvatar(THREE, o)) : buildAvatar(THREE, window.Faces ? window.Faces.opts(AGENT ? "agent" : "david") : undefined); if ((GUEST || GG) && !AGENT && window.Faces) window.Faces.apply(THREE, av, window.GUEST_AVATAR === "albert" ? "albert" : "guest"); else if (window.PERSONA !== "aeris" && window.Faces) window.Faces.apply(THREE, av, AGENT ? "agent" : "david"); scene.add(av.root);
+    const av = (GUEST || GG) && !AGENT ? buildAvatar(THREE, window.Faces ? window.Faces.opts((window.GUEST_AVATAR === "albert" || window.GUEST_AVATAR === "lyh" ? window.GUEST_AVATAR : "guest")) : undefined) : window.PERSONA === "aeris" && window.Aeris ? window.Aeris.buildPlayer(THREE, (o) => buildAvatar(THREE, o)) : buildAvatar(THREE, window.Faces ? window.Faces.opts(AGENT ? "agent" : "david") : undefined); if ((GUEST || GG) && !AGENT && window.Faces) window.Faces.apply(THREE, av, (window.GUEST_AVATAR === "albert" || window.GUEST_AVATAR === "lyh" ? window.GUEST_AVATAR : "guest")); else if (window.PERSONA !== "aeris" && window.Faces) window.Faces.apply(THREE, av, AGENT ? "agent" : "david"); scene.add(av.root);
 
     /* ----- 狀態 ----- */
     const sxOf = (s) => stationsX[s];

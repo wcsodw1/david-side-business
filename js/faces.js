@@ -16,7 +16,8 @@
   const OPTS = {
     david: { blazer: 0x5f6a3c, shirt: 0x5f6a3c, pants: 0x5f6a3c, shoe: 0xf2f2f2, skin: 0xe0ac8a, hair: 0x14100e },
     guest: { blazer: 0x5a4636, shirt: 0x5a4636, pants: 0x34415a, shoe: 0xf2f2f2, skin: 0xf1d2ba, hair: 0x1a1210 },
-    albert: { blazer: 0x1d1d22, shirt: 0x1d1d22, pants: 0x0f1013, shoe: 0x1a1a1c, skin: 0xe8c9ae, hair: 0x151210 },   // 訪客 AlbertYao（來看房的男生）：參考照片 —— 黑色立領長袖襯衫、深色長褲、黑短髮、笑容
+    albert: { blazer: 0x1d1d22, shirt: 0x1d1d22, pants: 0x0f1013, shoe: 0x1a1a1c, skin: 0xd3a584, hair: 0x151210 },   // 訪客 AlbertYao（來看房的男生）：參考照片 —— 黑色立領長袖襯衫、深色長褲、黑短髮、笑容
+    lyh: { blazer: 0x15161a, shirt: 0xf3f1ec, pants: 0x121317, shoe: 0xf4f4f4, skin: 0xe4c2a4, hair: 0x121010 },   // 訪客 林彥宏：參考照片 —— 黑色飛行外套、白襯衫、黑長褲、白球鞋、黑短髮往上抓
     agent: { blazer: 0x4b2a5e, shirt: 0xf4efe6, pants: 0x3f2350, shoe: 0x1a1216, skin: 0xe0ac8a, hair: 0x14100e },   // 房仲 David：布達佩斯大飯店禮賓員（紫色禮服）
     aeris: { blazer: 0xeab9c6, shirt: 0xeab9c6, pants: 0xeab9c6, shoe: 0xf2f2f2, skin: 0xf0cbb0, hair: 0x1c1210 },
   };
@@ -43,14 +44,23 @@
       mouth: { w: 0.15, up: 0.034, lo: 0.07, sad: 0.002 },
       nose: { w: 0.09, tipY: -0.19, shade: 0.12 }, stubble: 0, freckles: 0, blush: 0.12,
     },
-    albert: {   // 訪客 AlbertYao（男生）：參考照片 —— 短黑髮、較窄的臉、細長眼、濃眉、開心的笑
-      skin: "#e8c9ae", skinShade: "#c79b7f", hair: "#151210", hairHi: "#463d36", lip: "#c08a7c", iris: "#241810",
-      W: 0.097, H: 0.122, D: 0.106, taper: 0.13, sq: 0.12, long: 0.05, chin: 0.008, brow: 0.006, browY: 0.24, socket: 0.003, eyeX: 0.385, eyeY: 0.05,
-      noseH: 0.012, noseW: 0.9, cheek: 0.005, lip3d: 0.0065, mouthY: -0.5,
-      eye: { hw: 0.17, hh: 0.04, iris: 0.058, tilt: 0.0, crease: 0.12, lash: 0.3, liner: 0.4 },
-      brows: { y: 0.215, inner: 0.15, outer: 0.62, thick: 0.05, arch: 0.005, slope: -0.01, color: "#14100e", n: 420 },
-      mouth: { w: 0.34, up: 0.04, lo: 0.05, sad: -0.04, open: 0.085 },
-      nose: { w: 0.11, tipY: -0.2, shade: 0.16 }, stubble: 0.04, freckles: 0, blush: 0.1,
+    albert: {   // 訪客 AlbertYao（男生）：參考 2 張臉書照片 —— 短黑髮＋整齊瀏海、臉頰飽滿、笑起來眼睛瞇成彎月、濃直眉、露牙的大笑
+      skin: "#d3a584", skinShade: "#a87a5e", hair: "#151210", hairHi: "#463d36", lip: "#c08a7c", iris: "#241810", crop: true, smileFold: 0.16,
+      W: 0.101, H: 0.121, D: 0.107, taper: 0.08, sq: 0.15, long: 0.04, chin: 0.008, brow: 0.0065, browY: 0.235, socket: 0.003, eyeX: 0.385, eyeY: 0.045,
+      noseH: 0.012, noseW: 0.95, cheek: 0.008, lip3d: 0.005, mouthY: -0.5,
+      eye: { hw: 0.2, hh: 0.044, iris: 0.05, tilt: -0.006, crease: 0.1, lash: 0.2, liner: 1.1, lowLid: -0.62 },
+      brows: { y: 0.205, inner: 0.15, outer: 0.63, thick: 0.06, arch: 0.003, slope: 0.0, color: "#14100e", n: 520 },
+      mouth: { w: 0.4, up: 0.028, lo: 0.05, sad: -0.13, open: 0.17 },
+      nose: { w: 0.115, tipY: -0.2, shade: 0.16 }, stubble: 0.03, freckles: 0, blush: 0.14,
+    },
+    lyh: {   // 訪客 林彥宏：參考照片 —— 短黑髮頭頂往上抓、側邊剪短、臉型偏窄有稜角、眉眼清楚、淡淡的微笑
+      skin: "#e4c2a4", skinShade: "#bf9677", hair: "#121010", hairHi: "#463d36", lip: "#c58e80", iris: "#241810", crop: true, cropFront: 54,
+      W: 0.094, H: 0.123, D: 0.103, taper: 0.15, sq: 0.18, long: 0.05, chin: 0.008, brow: 0.0055, browY: 0.235, socket: 0.003, eyeX: 0.38, eyeY: 0.05,
+      noseH: 0.012, noseW: 0.9, cheek: 0.004, lip3d: 0.0055, mouthY: -0.5,
+      eye: { hw: 0.175, hh: 0.056, iris: 0.062, tilt: 0.004, crease: 0.55, lash: 0.4, liner: 0.8 },
+      brows: { y: 0.215, inner: 0.15, outer: 0.62, thick: 0.045, arch: 0.004, slope: -0.005, color: "#14100e", n: 420 },
+      mouth: { w: 0.2, up: 0.036, lo: 0.058, sad: -0.01 },
+      nose: { w: 0.105, tipY: -0.2, shade: 0.15 }, stubble: 0, freckles: 0, blush: 0.07,
     },
     aeris: {
       skin: "#f6dac8", skinShade: "#e0b4a0", hair: "#1c1210", hairHi: "#52403a", lip: "#dc8478", iris: "#24150e",
@@ -111,6 +121,7 @@
     // 腮紅 + 臉頰紅暈 + 額頭高光 + 眼窩淡影
     for (const sx of [-1, 1]) { blob(sx * 0.5, -0.16, 0.28, 0.2, "rgba(238,112,126,A)", s.blush); blob(sx * s.eyeX, s.eyeY + 0.02, 0.22, 0.13, "rgba(150,90,70,A)", 0.12); blob(sx * 0.62, -0.5, 0.2, 0.22, "rgba(120,70,50,A)", 0.1); }
     blob(0, 0.5, 0.35, 0.18, "rgba(255,248,240,A)", 0.1);
+    if (s.smileFold) for (const sx of [-1, 1]) { blob(sx * 0.37, -0.3, 0.07, 0.2, "rgba(120,70,50,A)", s.smileFold); blob(sx * 0.5, -0.08, 0.16, 0.1, "rgba(255,240,225,A)", 0.14); }   // 笑紋 + 蘋果肌高光
     blob(0, -0.88, 0.3, 0.1, "rgba(130,80,60,A)", 0.14);   // 下巴下緣陰影
 
     // 鼻子：兩側鼻翼的陰影、鼻頭高光、鼻孔
@@ -182,7 +193,7 @@
     const ex = sx * s.eyeX, ey = s.eyeY, N = 48, up = [], lo = [];
     for (let k = 0; k <= N; k++) {
       const t = k / N, x = ex + sx * (t * 2 - 1) * E.hw, tilt = E.tilt * (t - 0.5) * E.hw * 6, sn = Math.pow(Math.sin(PI * t), 0.85), bias = 1 + 0.18 * Math.sin(PI * (t - 0.1));
-      up.push([x, ey + tilt + E.hh * sn * bias]); lo.push([x, ey + tilt - E.hh * 0.55 * Math.pow(Math.sin(PI * t), 1.1)]);
+      up.push([x, ey + tilt + E.hh * sn * bias]); lo.push([x, ey + tilt - E.hh * (E.lowLid === undefined ? 0.55 : E.lowLid) * Math.pow(Math.sin(PI * t), 1.1)]);
     }
     const path = () => { g.beginPath(); up.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); for (let i = lo.length - 1; i >= 0; i--) g.lineTo(X(lo[i][0]), Y(lo[i][1])); g.closePath(); };
     // 眼窩陰影與雙眼皮折線
@@ -240,7 +251,7 @@
     const grp = new THREE.Group(), tex = strandTexture(THREE, s.hair, s.hairHi, { sheen: 0.16 });
     const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.04, side: THREE.DoubleSide, envMapIntensity: 0.6 });
     // 底層髮片：額頭上緣到耳朵上緣、後面到髮際線
-    const line = [[0, 56], [0.45, 59], [1.0, 70], [1.45, 86], [2.0, 106], [3.2, 140]].map(([a, d]) => [a, d * D2R]);
+    const line = (s.crop ? [[0, (s.cropFront || 63) + 3], [0.45, (s.cropFront || 63) + 4], [1.0, 74], [1.45, 78], [2.0, 96], [3.2, 130]] : [[0, 56], [0.45, 59], [1.0, 70], [1.45, 86], [2.0, 106], [3.2, 140]]).map(([a, d]) => [a, d * D2R]);
     const thMax = (A) => lerpTab(line, Math.abs(A));
     const kF = (t, A, col) => 1.03 + 0.012 * sm(1.0, 2.8, Math.abs(A)) + 0.03 * sm(1.0, 0.15, t) + (col ? -0.01 : 0);
     const cap = new THREE.Mesh(capGeometry(THREE, s, thMax, kF), mat); cap.castShadow = true; grp.add(cap);
@@ -251,6 +262,11 @@
       const t = i / (m - 1), Ae = sx * (0.35 + t * 1.35), the = lerpTab(line, Math.abs(Ae)) - 0.03 - 0.02 * (1 - t), As = sx * (0.2 + 0.35 * t), ths = (32 + 24 * t) * D2R, pts = [];
       for (let f = 0; f <= 1.001; f += 0.2) { const A = As + (Ae - As) * Math.pow(f, 0.85) + sx * 0.05 * Math.sin(f * 6 + i), th = ths + (the - ths) * f; pts.push(P(A, th, 1.05 + 0.045 * Math.sin(Math.PI * Math.min(1, f * 1.05)) + 0.012 * (i % 3))); }
       const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.0085 + 0.0012 * (i % 2), 6, false), mat); tube.castShadow = true; grp.add(tube);
+    }
+    if (s.crop) for (let i = 0; i < 15; i++) {   // 短瀏海：從頭頂往前額帶下來，髮尾在額頭上緣一排（參考照片）
+      const t = i / 14, Ae = (t - 0.5) * 1.95, the = ((s.cropFront || 63) + 5 * Math.abs(Ae) + srnd(-2, 2)) * D2R, ths = 16 * D2R, As = Ae * 0.15, pts = [];
+      for (let f = 0; f <= 1.001; f += 0.2) { const A = As + (Ae - As) * f, th = ths + (the - ths) * f; pts.push(P(A, th, 1.06 + 0.04 * Math.sin(Math.PI * Math.min(1, f * 1.05)) + 0.012 * (i % 3))); }
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 18, 0.0105, 6, false), mat); tube.castShadow = true; grp.add(tube);
     }
     return grp;
   }
@@ -376,7 +392,7 @@
     const skinM = new THREE.MeshStandardMaterial({ color: new THREE.Color(shade(s.skin, -14)), roughness: 0.6 });
     for (const sx of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.02, 14, 10), skinM); ear.position.set(sx * (s.W - 0.002), 0.075, -0.004); ear.scale.set(0.5, 1.15, 0.85); head.add(ear); }
     seed = 23;
-    const hair = who === "david" || who === "albert" ? davidHair(THREE, s) : who === "guest" ? guestHair(THREE, s) : aerisHair(THREE, s); head.add(hair); if (who === "aeris") softHair(THREE, head, hair);
+    const hair = who === "david" || who === "albert" || who === "lyh" ? davidHair(THREE, s) : who === "guest" ? guestHair(THREE, s) : aerisHair(THREE, s); head.add(hair); if (who === "aeris") softHair(THREE, head, hair);
     const silver = new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.25, metalness: 0.9 });
     if (who === "guest") for (const sx of [-1, 1]) { const gold = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.25, metalness: 0.9 }); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0017, 8, 24), gold); ring.position.set(sx * (s.W + 0.003), 0.055, -0.004); ring.rotation.y = PI / 2; head.add(ring); }   // 小金圈耳環
     if (who === "aeris") for (const sx of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0016, 8, 28), silver); ring.position.set(sx * (s.W + 0.004), 0.028, -0.004); ring.rotation.y = PI / 2; head.add(ring); }   // 小耳環
@@ -398,7 +414,7 @@
     if (who === "aeris" && av.torso) for (const [rad, y, tilt] of [[0.064, 0.6, 0.22], [0.05, 0.575, 0.5]]) { const ch = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.0016, 6, 48), silver); ch.position.set(0, y, 0.01); ch.rotation.x = PI / 2 + tilt; av.torso.add(ch); }   // 細銀項鍊（兩條）
     // 亞麻睡衣：David 橄欖綠、ARIES 粉色；長袖、翻領、木釦、寬褲
     try {
-      const base = who === "david" ? "#5f6a3c" : who === "guest" ? "#53402f" : who === "albert" ? "#1d1d22" : "#eab9c6", trimC = who === "david" ? 0x5a6537 : 0xf8ecd8, baseC = AG ? "#4b2a5e" : base, GU = who === "guest" || who === "albert";
+      const base = who === "david" ? "#5f6a3c" : who === "guest" ? "#53402f" : who === "albert" ? "#1d1d22" : who === "lyh" ? "#15161a" : "#eab9c6", trimC = who === "david" ? 0x5a6537 : 0xf8ecd8, baseC = AG ? "#4b2a5e" : base, GU = who === "guest" || who === "albert" || who === "lyh";
       const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128; const g = cv.getContext("2d");
       g.fillStyle = AG ? "#4b2a5e" : base; g.fillRect(0, 0, 128, 128);
       for (let k = 0; k < 900; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.09)"; if (k % 2) g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 10, 1); else g.fillRect(Math.random() * 128, Math.random() * 128, 1, 1 + Math.random() * 10); }   // 亞麻織紋
@@ -435,7 +451,11 @@
     if (who === "albert" && av.torso) { const cm = new THREE.MeshStandardMaterial({ color: 0x0c0c0f, roughness: 1 }); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.034, 24, 1, true), cm); col.material.side = THREE.DoubleSide; col.position.set(0, 0.625, 0.004); av.torso.add(col);
       const pk = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.3, 0.006), new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.9 })); pk.position.set(0, 0.46, 0.142); av.torso.add(pk);   // 前襟門襟（照片裡襯衫中間一排釦子）
       for (let i = 0; i < 4; i++) { const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 12), new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.4, metalness: 0.3 })); bt.rotation.x = PI / 2; bt.position.set(0, 0.57 - i * 0.075, 0.146); av.torso.add(bt); } }   // 立領（黑色襯衫的小立領）+ 門襟 + 釦子
-    if ((who === "guest" || who === "albert") && av.torso) av.torso.children.forEach((m) => { if (m.isMesh && m.geometry && m.geometry.type === "CircleGeometry") m.visible = false; });   // 圓領毛衣：不要 V 領的襯衫三角
+    if ((who === "guest" || who === "albert") && av.torso) av.torso.children.forEach((m) => { if (m.isMesh && m.geometry && m.geometry.type === "CircleGeometry") m.visible = false; });
+    if (who === "lyh" && av.torso) {   // 黑色飛行外套：立領 + 前面拉鍊，領口露出白襯衫（V 形白三角保留）
+      const cm = new THREE.MeshStandardMaterial({ color: 0x0c0c0f, roughness: 1, side: THREE.DoubleSide }); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.03, 24, 1, true), cm); col.position.set(0, 0.612, 0.006); av.torso.add(col);
+      const zp = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.2, 0.006), new THREE.MeshStandardMaterial({ color: 0x3a3a42, roughness: 0.4, metalness: 0.5 })); zp.position.set(0, 0.34, 0.139); av.torso.add(zp);
+    }   // 圓領毛衣：不要 V 領的襯衫三角
     if (who === "guest") {   // 女生的窄肩：肩線內縮、肩頭與上臂變細（同 ARIES）
       for (const arm of [av.armL, av.armR]) { const sd = Math.sign(arm.sh.position.x); arm.sh.position.set(sd * 0.185, 0.49, 0); arm.sh.children.slice(0, 3).forEach((m) => m.scale.multiplyScalar(0.8)); arm.sh.children.forEach((m) => { if (m.isMesh && m.geometry.type === "CylinderGeometry") m.scale.set(0.9, 1, 0.9); }); arm.el.children.forEach((m) => { if (m.isMesh && m.geometry.type === "CylinderGeometry") m.scale.set(0.9, 1, 0.9); }); }   // 肩比男生窄，但手臂要離開髖部，不穿進褲子
       av.root.scale.setScalar(0.95);
