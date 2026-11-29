@@ -1667,3 +1667,31 @@ body.dim:not(.gl3d) .og-face { border-color: rgba(255,255,255,.3); }
 .pg-pct.none { min-width: 0; text-align: left; color: #a3927e; }
 
 html.phone .progress-page { padding-bottom: 120px; }   /* 手機：最後一張卡不要被右下角的 AI 按鈕蓋住 */
+
+/* ========== 手機版辦公室看板重新設計（2026-11-29）：每個專案一張直式卡片，不再擠成一橫列 ========== */
+html.phone .office-room .bezel { padding: 20px 14px 22px; }
+html.phone .office-room .wb-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+html.phone .office-room .wb-pager button { padding: 11px 8px; font-size: 14.5px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.phone .office-room .kb-sec { margin-bottom: 26px; }
+html.phone .office-room .kb-sec h3 { font-size: 14px; letter-spacing: .22em; padding-bottom: 8px; margin-bottom: 12px; }
+html.phone .office-room .kb-list { display: grid; gap: 12px; }
+html.phone .office-room .kb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 8px; row-gap: 10px; padding: 14px 16px 15px; border-radius: 16px; background: #fffdf8; border: 1px solid var(--hm-line, #d9ccb6); border-left: 5px solid var(--c); box-shadow: 0 8px 20px -16px rgba(42,31,23,.45); }
+html.phone .office-room .kb-row:hover, html.phone .office-room .kb-row:focus-within { background: #fffdf8; }
+html.phone .office-room .kb-name { grid-row: 1; grid-column: 1; width: auto !important; max-width: none !important; padding: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; white-space: normal; overflow: visible; text-overflow: clip; font: 700 19px/1.35 var(--hm-serif-tc, var(--font)) !important; color: var(--hm-ink, #2a1f17) !important; }
+html.phone .office-room .kb-row .ps-chip { grid-row: 1; grid-column: 2; }
+html.phone .office-room .kb-new { grid-row: 1; grid-column: 3; }
+html.phone .office-room .kb-t { grid-row: 1; grid-column: 4; font-size: 13px; }
+html.phone .office-room .kb-pg { grid-row: 2; grid-column: 1 / -1; order: 0; position: relative; display: block; width: auto; height: 9px; margin-right: 54px; border-radius: 99px; background: #ece4d6 !important; overflow: visible; }
+html.phone .office-room .kb-pg i { border-radius: 99px; opacity: 1; background: #8b1e3f !important; }
+html.phone .office-room .kb-pg b { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); width: auto; text-align: left; font: 700 15px var(--font); font-variant-numeric: tabular-nums; color: var(--hm-ink, #2a1f17); text-shadow: none; }
+html.phone .office-room .kb-now { grid-row: 3; grid-column: 1 / -1; order: 0; flex: none; white-space: normal; overflow: visible; font: 500 15px/1.65 var(--font); color: var(--hm-ink-2, #6b5a4a); }
+html.phone .office-room .kb-now.none { display: none; }   /* 沒有更新就不佔位，不要一直顯示「（還沒有更新）」 */
+html.phone .office-room .kb-name { border-left: 0 !important; }
+html.phone .office-room .kb-sec { margin-right: 0; }
+html.phone .news-fab { top: auto; bottom: 96px; right: 8px; width: 44px; height: 50px; opacity: .92; }   /* 手機：NEWS 圖示移到右下（AI 按鈕上方），不蓋住卡片的日期與百分比 */
+html.phone .office-room .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+html.phone .office-room .kpis div { padding: 12px 10px; border-radius: 14px; min-width: 0; text-align: center; }
+html.phone .office-room .kpis b { font-size: 30px; }
+html.phone .office-room .kpis span { font-size: 13px; letter-spacing: .02em; white-space: nowrap; }
+html.phone .office-room .kpis small { font-size: 15px; }
+html.phone .office-room .bezel [class*="head"] { letter-spacing: .08em; }
