@@ -256,6 +256,7 @@
       let dst = B.sections.find((x) => x.key === f.sec.value); if (!dst) { dst = { key: f.sec.value, title: PG_TITLE[f.sec.value], items: [] }; B.sections.push(dst); B.sections.sort((a, c) => PG_SECS.indexOf(a.key) - PG_SECS.indexOf(c.key)); }
       if (at >= 0) dst.items.splice(at, 0, it); else dst.items.push(it);
       pgSave(B); pgEdit = null; again(); }); });
+    const pf = $("[data-pgface]", app); if (pf) pf.addEventListener("click", () => { const r = window.__faceEnroll && window.__faceEnroll(); if (r && r.then) r.then(again); });
     const cp = $("[data-pgcopy]", app); if (cp) cp.addEventListener("click", async () => { const txt = "progressBoard: " + JSON.stringify(pgBoard(), null, 2); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (_) {} document.body.removeChild(ta); } cp.textContent = ok ? "✓ 已複製，貼給 Claude 即可" : "複製失敗，請長按選取"; setTimeout(() => { cp.textContent = "📋 複製給 Claude"; }, 2500); });
     const rs = $("[data-pgreset]", app); if (rs) rs.addEventListener("click", () => { if (!confirm("還原成網站上的版本？這台裝置上改的會消失。")) return; try { localStorage.removeItem(PG_KEY); } catch (_) {} pgEdit = null; again(); });
   }
@@ -278,6 +279,7 @@
       return `<section class="page progress-page">
         <div class="pg-head"><p class="eyebrow">DAVID · NOW</p><h1>目前專案進度</h1>${B.updated ? `<span class="pg-upd">更新：${esc(B.updated)}${pgLocal() ? "（這台裝置的版本）" : ""}</span>` : ""}</div>
         <nav class="pg-go" aria-label="前往"><a href="#/office">🏢 辦公室</a><a href="#/">🏛 3D 藝廊</a></nav>
+        ${me && window.FaceLogin && !window.FaceLogin.enrolled() ? `<button type="button" class="pg-faceset" data-pgface>👤 這支手機還沒設定人臉：點這裡用前鏡頭設定（之後打開 App 就刷臉）</button>` : ""}
         ${(B.sections || []).map((s, si) => `<section class="pg-sec pg-${esc(s.key || "")}"><h2>${esc(s.title)}<small>${(s.items || []).length}</small>${me ? `<button type="button" class="pg-add" data-pgadd="${si}">＋ 新增</button>` : ""}</h2><ul>${(pgEdit && pgEdit.s === si && pgEdit.i === -1) ? form({}, si, -1) : ""}${(s.items || []).map((x, ii) => item(x, si, ii)).join("")}</ul></section>`).join("")}
         ${me ? `<div class="pg-foot"><button type="button" data-pgcopy>📋 複製給 Claude</button>${pgLocal() ? `<button type="button" data-pgreset>還原網站版</button>` : ""}<p>在這裡改的只存在這台手機。想讓所有裝置都一樣，按「複製給 Claude」貼給我。</p></div>` : ""}
       </section>`;
@@ -610,7 +612,7 @@
     if (window.GUESTLIKE || window.GALLERYGUEST) [...nav.querySelectorAll(".nav-links > *")].forEach((el) => { if (!el.contains($("#lockBtn"))) el.hidden = true; });   // 訪客：選單只留「鎖定」
     { const dv = window.PERSONA === "david"; const fe = $("#faceEnroll"), fn = $("#faceNav"); if (fe) fe.hidden = !dv; if (fn) fn.hidden = !dv;
       let seen = false; try { seen = localStorage.getItem("dsb-face-nudge") === "1"; } catch (_) {}
-      if (dv && window.FaceLogin && !window.FaceLogin.enrolled() && !seen && !$("#faceNudge")) { const n = document.createElement("div"); n.id = "faceNudge"; n.innerHTML = `${PHONE ? "<b>👤 要用手機前鏡頭設定人臉解鎖嗎？</b><span>以後一打開 App 就刷臉直接進辦公室，不用密碼。</span>" : "<b>👤 要用電腦鏡頭設定人臉解鎖嗎？</b><span>以後開網站、辦公室和 TPI 都不用輸入密碼。</span>"}<div><button type="button" data-y>設定</button><button type="button" data-n>不用了</button></div>`; document.body.appendChild(n); n.querySelector("[data-y]").onclick = () => { n.remove(); window.__faceEnroll && window.__faceEnroll(); }; n.querySelector("[data-n]").onclick = () => { try { localStorage.setItem("dsb-face-nudge", "1"); } catch (_) {} n.remove(); }; } }
+      if (dv && window.FaceLogin && !window.FaceLogin.enrolled() && (!seen || PHONE) && !$("#faceNudge")) { const n = document.createElement("div"); n.id = "faceNudge"; n.innerHTML = `${PHONE ? "<b>👤 要用手機前鏡頭設定人臉解鎖嗎？</b><span>以後一打開 App 就刷臉直接進辦公室，不用密碼。</span>" : "<b>👤 要用電腦鏡頭設定人臉解鎖嗎？</b><span>以後開網站、辦公室和 TPI 都不用輸入密碼。</span>"}<div><button type="button" data-y>設定</button><button type="button" data-n>不用了</button></div>`; document.body.appendChild(n); n.querySelector("[data-y]").onclick = () => { n.remove(); window.__faceEnroll && window.__faceEnroll(); }; n.querySelector("[data-n]").onclick = () => { if (!PHONE) { try { localStorage.setItem("dsb-face-nudge", "1"); } catch (_) {} } n.remove(); }; } }
     if (PHONE && window.PERSONA === "david") { openOffice(); if (!location.hash.replace(/^#\/?/, "")) history.replaceState(null, "", "#/progress"); }   // 手機：一層登入（不再問辦公室密碼），一進去先看專案進度
     if (window.Store) window.Store.init(P);
     buildMega();
