@@ -21,6 +21,32 @@ window.SITE = {
   // 米津玄師〈Lemon〉＋ The Hope 教會點閱最高的三首詩歌（在祢沒有難成的事 / 我唯一渴望 / 跟隨祢心意）。藝廊維持內建的 Bossa Nova。
   homeMusicYouTube: ["f5wCZ0-3Eos", "rUvwUc2_66s", "TrHaapOTf-Q", "TEjKi77Kwj8"],
   posterPhotos: ["chanyeol-1.jpg", "chanyeol-2.jpg", "chanyeol-3.jpg", "chanyeol-4.jpg", "chanyeol-5.jpg", "chanyeol-6.jpg", "chanyeol-7.jpg"],   // 照片來源與授權見 README 與二樓海報旁的標註（CC BY 4.0）
+  // 手機 App 一進去看到的「目前專案進度」（David 2026-11-28 提供的表）。要更新就改這裡：
+  //   rank = 順位（只有 On-Process 用）、status = 狀態文字、desc = 一句話、pct = 百分比文字（"60-70%" / "10%" / "—"）
+  progressBoard: {
+    updated: "2026-11-28",
+    sections: [
+      { key: "top", title: "🔝 Main Job (TOP)", items: [
+        { name: "🏢 TPI", status: "Main Job", desc: "", pct: "—" },
+      ] },
+      { key: "on", title: "🔥 On-Process", items: [
+        { rank: "1. Hot Hand", name: "🎬 Luka film", status: "On-Process", desc: "POC 完成，待談合作", pct: "60-70%" },
+        { rank: "1. Hot Hand", name: "🏠 Joseph Enlight Design", status: "On-Process", desc: "POC 第一階段進行中", pct: "20-30%" },
+        { rank: "1. Hot Hand", name: "🏘 House Renting", status: "On-Process", desc: "Keep Watch，2027-2月後再看", pct: "100%" },
+        { rank: "2. Ongoing", name: "💾 Digital Products", status: "On-Process", desc: "Ongoing，build product", pct: "10-20%" },
+      ] },
+      { key: "todo", title: "📝 TODO", items: [
+        { name: "🤖 AI Startup (Timothy)", status: "TODO", desc: "", pct: "—" },
+        { name: "🧾 LINE ERP System", status: "TODO", desc: "待儀阿姨確認是否進行", pct: "10%" },
+        { name: "☕ Coffee Shop", status: "TODO", desc: "器具與手沖嘗試；12 月泡給小組與朋友；買可愛小咖啡杯", pct: "5-10%" },
+        { name: "💊 ZINZINO", status: "TODO", desc: "預計 2027-1 月", pct: "0-5%" },
+      ] },
+      { key: "block", title: "🧱 Block", items: [
+        { name: "🦗 Bugs & Bar 2.0", status: "Block", desc: "", pct: "—" },
+        { name: "🏓 PICK 匹克球事業", status: "Block", desc: "", pct: "—" },
+      ] },
+    ],
+  },
 };
 
 window.STATUS = {

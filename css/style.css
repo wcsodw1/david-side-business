@@ -1636,3 +1636,34 @@ body.dim:not(.gl3d) .og-face { border-color: rgba(255,255,255,.3); }
 .office-ai.oa-inline { margin-top: 28px; }
 .office-ai.oa-inline .cv { min-height: 460px; }
 .office-ai.oa-inline .cv-list { max-height: 360px; }
+
+/* 手機首頁：目前專案進度（#/progress，資料在 SITE.progressBoard） */
+.progress-page { max-width: 760px; }
+.pg-head .eyebrow { letter-spacing: .3em; font-size: 11px; color: var(--hm-orange, #8b1e3f); }
+.pg-head h1 { font: 600 clamp(26px, 7vw, 40px)/1.2 var(--hm-serif-tc, "Noto Serif TC", serif); color: var(--hm-ink, #2a1f17); margin: 6px 0 4px; }
+.pg-upd { font-size: 12.5px; color: var(--hm-ink-2, #6b5a4a); }
+.pg-go { display: flex; gap: 8px; margin: 14px 0 4px; }
+.pg-go a { flex: 1; text-align: center; padding: 10px 12px; border-radius: 999px; border: 1px solid var(--hm-line, #d9ccb6); background: #fffdf8; color: var(--hm-ink, #2a1f17); font: 600 14px var(--font); text-decoration: none; }
+.pg-sec { margin-top: 20px; }
+.pg-sec h2 { display: flex; align-items: baseline; gap: 8px; font: 700 15.5px var(--font); color: var(--hm-ink, #2a1f17); margin: 0 0 8px; letter-spacing: .02em; }
+.pg-sec h2 small { font-size: 12px; font-weight: 500; color: var(--hm-ink-2, #6b5a4a); }
+.pg-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pg-item { padding: 14px 16px; border-radius: 16px; background: #fffdf8; border: 1px solid var(--hm-line, #d9ccb6); box-shadow: 0 8px 20px -16px rgba(42,31,23,.45); }
+.pg-r1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pg-name { min-width: 0; font: 600 16.5px/1.35 var(--font); color: var(--hm-ink, #2a1f17); }
+.pg-st { flex: none; padding: 3px 10px; border-radius: 999px; font: 600 11.5px var(--font); letter-spacing: .04em; background: #efe6d6; color: #6b5a4a; }
+.pg-top .pg-st { background: #8b1e3f; color: #fff; }
+.pg-on .pg-st { background: #e3ecfb; color: #2556a8; }
+.pg-todo .pg-st { background: #f6ecd6; color: #8a6418; }
+.pg-block .pg-st { background: #f6dede; color: #9b2c2c; }
+.pg-rank { display: inline-block; margin-top: 6px; font: 600 12px var(--font); letter-spacing: .03em; color: #b4532a; }
+.pg-desc { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--hm-ink-2, #6b5a4a); }
+.pg-prog { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.pg-bar { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #ece4d6; overflow: hidden; }
+.pg-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #3b74d6; }
+.pg-bar b { position: absolute; top: 0; bottom: 0; background: rgba(59,116,214,.35); }
+.pg-bar.full i { background: #2f9e62; }
+.pg-pct { flex: none; min-width: 58px; text-align: right; font: 600 13px var(--font); font-variant-numeric: tabular-nums; color: var(--hm-ink, #2a1f17); }
+.pg-pct.none { min-width: 0; text-align: left; color: #a3927e; }
+
+html.phone .progress-page { padding-bottom: 120px; }   /* 手機：最後一張卡不要被右下角的 AI 按鈕蓋住 */

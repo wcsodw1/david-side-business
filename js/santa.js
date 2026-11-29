@@ -82,7 +82,7 @@
   // 永遠貼在報紙正下方（報紙的位置會因頁面 / 螢幕寬度不同而變）
   const place = () => {
     const news = document.querySelector(".news-fab"); if (!news || !fab) return;
-    if (/^#\/?office/.test(location.hash)) { fab.classList.add("fab-br"); fab.style.top = ""; fab.style.left = ""; fab.style.right = ""; return; }   // 辦公室：右下角浮動按鈕
+    if (/^#\/?(office|progress)/.test(location.hash)) { fab.classList.add("fab-br"); fab.style.top = ""; fab.style.left = ""; fab.style.right = ""; return; }   // 辦公室：右下角浮動按鈕
     fab.classList.remove("fab-br");
     const r = news.getBoundingClientRect(); if (!r.height) return;
     fab.style.top = Math.round(r.bottom + 10) + "px";

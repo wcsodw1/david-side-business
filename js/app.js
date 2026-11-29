@@ -15,6 +15,10 @@
   let officeTab = "tpi";   // 辦公室上方兩個類型：gallery（Side Business 儀表板）/ tpi（TPI 工作區）
   let wbPage = 0;   // 辦公室看板目前在第幾頁
   const officeOpen = () => { try { return sessionStorage.getItem(OFFICE_KEY) === OFFICE_HASH; } catch (_) { return false; } };
+  // 手機（觸控＋窄螢幕，含加到主畫面的 App）：一層登入 —— 人臉或網站密碼通過就直接進辦公室，不再問辦公室密碼；一進去先看「目前專案進度」（David 2026-11-28）
+  const PHONE = (() => { try { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600; } catch (_) { return false; } })();
+  window.IS_PHONE = PHONE; if (PHONE) document.documentElement.classList.add("phone");
+  const openOffice = () => { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} };
   // 辦公室權限閘：機器人 / AI 總管也要先輸入辦公室密碼（這個分頁輸入過一次就不再問）
   window.OfficeGate = {
     isOpen: () => officeOpen(),
@@ -234,6 +238,17 @@
   const views = {
     home() {
       return `<section class="gallery" id="gallery" aria-label="藝廊：用左右鍵走路"></section>`;
+    },
+    progress() {   // 手機首頁：目前專案進度（資料在 data/projects.js 的 SITE.progressBoard）
+      const B = SITE.progressBoard || { sections: [] };
+      const rng = (s) => { const m = String(s || "").match(/(\d+)(?:\s*-\s*(\d+))?\s*%/); if (!m) return null; const a = +m[1], b = m[2] ? +m[2] : a; return [Math.min(a, b), Math.min(100, Math.max(a, b))]; };
+      const bar = (s) => { const r = rng(s); if (!r) return `<span class="pg-pct none">—</span>`; return `<div class="pg-bar${r[0] >= 100 ? " full" : ""}" role="img" aria-label="${esc(s)}"><i style="width:${r[0]}%"></i><b style="left:${r[0]}%;width:${r[1] - r[0]}%"></b></div><span class="pg-pct">${esc(s)}</span>`; };   // 深色 = 下限，淺色 = 區間（例如 60-70%）
+      const item = (x) => `<li class="pg-item"><div class="pg-r1"><span class="pg-name">${esc(x.name)}</span><span class="pg-st">${esc(x.status || "")}</span></div>${x.rank ? `<span class="pg-rank">${esc(x.rank)}</span>` : ""}${x.desc ? `<p class="pg-desc">${esc(x.desc)}</p>` : ""}<div class="pg-prog">${bar(x.pct)}</div></li>`;
+      return `<section class="page progress-page">
+        <div class="pg-head"><p class="eyebrow">DAVID · NOW</p><h1>目前專案進度</h1>${B.updated ? `<span class="pg-upd">更新：${esc(B.updated)}</span>` : ""}</div>
+        <nav class="pg-go" aria-label="前往"><a href="#/office">🏢 辦公室</a><a href="#/">🏛 3D 藝廊</a></nav>
+        ${(B.sections || []).map((s) => `<section class="pg-sec pg-${esc(s.key || "")}"><h2>${esc(s.title)}<small>${(s.items || []).length}</small></h2><ul>${(s.items || []).map(item).join("")}</ul></section>`).join("")}
+      </section>`;
     },
 
 
@@ -471,6 +486,7 @@
     let html, home = false;
     if (!seg) { html = views.home(); home = true; }
     else if (seg === "overview") { location.replace("#/office"); return; }   // 進度總覽已移除：舊連結導去辦公室
+    else if (seg === "progress" && window.PERSONA === "david") html = views.progress();   // 目前專案進度（手機一進去就是這頁）
     else if (seg === "updates") html = views.updates();
     else if (seg === "office") html = views.office();
     else if (seg === "p") html = views.project(decodeURIComponent(arg || ""));
@@ -559,7 +575,8 @@
     if (window.GUESTLIKE || window.GALLERYGUEST) [...nav.querySelectorAll(".nav-links > *")].forEach((el) => { if (!el.contains($("#lockBtn"))) el.hidden = true; });   // 訪客：選單只留「鎖定」
     { const dv = window.PERSONA === "david"; const fe = $("#faceEnroll"), fn = $("#faceNav"); if (fe) fe.hidden = !dv; if (fn) fn.hidden = !dv;
       let seen = false; try { seen = localStorage.getItem("dsb-face-nudge") === "1"; } catch (_) {}
-      if (dv && window.FaceLogin && !window.FaceLogin.enrolled() && !seen && !$("#faceNudge")) { const n = document.createElement("div"); n.id = "faceNudge"; n.innerHTML = `<b>👤 要用電腦鏡頭設定人臉解鎖嗎？</b><span>以後開網站、辦公室和 TPI 都不用輸入密碼。</span><div><button type="button" data-y>設定</button><button type="button" data-n>不用了</button></div>`; document.body.appendChild(n); n.querySelector("[data-y]").onclick = () => { n.remove(); window.__faceEnroll && window.__faceEnroll(); }; n.querySelector("[data-n]").onclick = () => { try { localStorage.setItem("dsb-face-nudge", "1"); } catch (_) {} n.remove(); }; } }
+      if (dv && window.FaceLogin && !window.FaceLogin.enrolled() && !seen && !$("#faceNudge")) { const n = document.createElement("div"); n.id = "faceNudge"; n.innerHTML = `${PHONE ? "<b>👤 要用手機前鏡頭設定人臉解鎖嗎？</b><span>以後一打開 App 就刷臉直接進辦公室，不用密碼。</span>" : "<b>👤 要用電腦鏡頭設定人臉解鎖嗎？</b><span>以後開網站、辦公室和 TPI 都不用輸入密碼。</span>"}<div><button type="button" data-y>設定</button><button type="button" data-n>不用了</button></div>`; document.body.appendChild(n); n.querySelector("[data-y]").onclick = () => { n.remove(); window.__faceEnroll && window.__faceEnroll(); }; n.querySelector("[data-n]").onclick = () => { try { localStorage.setItem("dsb-face-nudge", "1"); } catch (_) {} n.remove(); }; } }
+    if (PHONE && window.PERSONA === "david") { openOffice(); if (!location.hash.replace(/^#\/?/, "")) history.replaceState(null, "", "#/progress"); }   // 手機：一層登入（不再問辦公室密碼），一進去先看專案進度
     if (window.Store) window.Store.init(P);
     buildMega();
     if (window.News && !window.GUESTLIKE && !window.GALLERYGUEST) window.News.mount(P, {});
@@ -620,7 +637,8 @@
     if (F && row && !$("#faceBtn")) {   // 人臉優先：按鈕放在密碼框上面；還沒登錄的裝置顯示怎麼設定
       const b = document.createElement("button"); b.type = "button"; b.id = "faceBtn"; b.className = "face-btn face-first"; b.textContent = "👤 人臉解鎖"; b.addEventListener("click", faceGo);
       const hint = document.createElement("p"); hint.id = "faceHint"; hint.className = "face-hint";
-      const sync = () => { const on = F.enrolled(); b.hidden = !on; hint.textContent = on ? "人臉不行，再用密碼" : "第一次先用密碼進入，登入後設定人臉，之後這台裝置就用鏡頭解鎖（手機、電腦各設一次）"; };
+      const sync = () => { const on = F.enrolled(); b.hidden = !on; hint.textContent = on ? "人臉不行，再用密碼" : PHONE ? "第一次先用密碼進入，登入後用手機前鏡頭設定人臉，之後一打開就刷臉進辦公室" : "第一次先用密碼進入，登入後設定人臉，之後這台裝置就用鏡頭解鎖（手機、電腦各設一次）"; };
+      if (PHONE) { const gs = $(".gate-sub"); if (gs) gs.textContent = "人臉辨識直接進辦公室，也可以輸入密碼"; }
       sync(); window.__faceSync = sync; const anchor = row.querySelector(".gate-field") || row.firstChild; row.insertBefore(b, anchor); row.insertBefore(hint, anchor); } }
   const faceEnroll = () => { if (window.PERSONA !== "david" || !window.FaceLogin) return; return window.FaceLogin.enroll({ office: officeOpen(), verify: async (tp, tk) => { if (tp || tk) { if (!(window.TpiVault && await window.TpiVault.unlock(tp, tk))) return "TPI 密碼或金鑰不對"; } return ""; } }).then(() => { if (window.__faceSync) window.__faceSync(); const n = $("#faceNudge"); if (n) n.remove(); }); };
   window.__faceEnroll = faceEnroll;
