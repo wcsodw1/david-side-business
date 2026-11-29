@@ -14,7 +14,8 @@
   let updTab = "gallery";   // 最新動態：藝廊 / TPI
   let officeTab = "tpi";   // 辦公室上方兩個類型：gallery（Side Business 儀表板）/ tpi（TPI 工作區）
   let wbPage = 0;   // 辦公室看板目前在第幾頁
-  const officeOpen = () => { try { return sessionStorage.getItem(OFFICE_KEY) === OFFICE_HASH; } catch (_) { return false; } };
+  const officeOpen = () => { if (window.PERSONA === "david") return true;   // David 不用辦公室密碼（2026-11-29）
+    try { return sessionStorage.getItem(OFFICE_KEY) === OFFICE_HASH; } catch (_) { return false; } };
   // 手機（觸控＋窄螢幕，含加到主畫面的 App）：一層登入 —— 人臉或網站密碼通過就直接進辦公室，不再問辦公室密碼；一進去先看「目前專案進度」（David 2026-11-28）
   const PHONE = (() => { try { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600; } catch (_) { return false; } })();
   window.IS_PHONE = PHONE; if (PHONE) document.documentElement.classList.add("phone");
@@ -341,6 +342,8 @@
           </div>
           ${window.VIEWER ? "" : `<div class="wb-page" data-wbpage="3" ${wbPage === 3 ? "" : "hidden"}>${permHtml()}</div>`}
         </div>`;
+      const tpiOn = !!tpi && !(window.TpiVault && window.TpiVault.has && window.TpiVault.locked);   // TPI 鎖著就整個不顯示（不要多一層密碼）
+      if (!tpiOn) officeTab = "gallery";
       const seg = cols.map((k) => `<i style="flex:${by(k).length};background:${S[k].color}" title="${esc(S[k].label)} ${by(k).length}"></i>`).join("");
       return `
         <section class="page office">
@@ -349,11 +352,11 @@
             <h1>OFFICE</h1>
             <p class="office-sub">TPI &amp; SIDE-BUSINESS</p>
           </div>
-          ${tpi ? `<div class="ot-switch" role="tablist" aria-label="辦公室類型">
+          ${tpiOn ? `<div class="ot-switch" role="tablist" aria-label="辦公室類型">
             <button type="button" role="tab" data-otb="tpi" class="${officeTab === "tpi" ? "on" : ""}">TPI<small>本業工作區</small></button>
             <button type="button" role="tab" data-otb="gallery" class="${officeTab === "gallery" ? "on" : ""}">Gallery<small>Side Business</small></button>
           </div>` : ""}
-          <div class="office-room" data-ot="gallery" ${tpi && officeTab === "tpi" ? "hidden" : ""}>
+          <div class="office-room" data-ot="gallery" ${tpiOn && officeTab === "tpi" ? "hidden" : ""}>
 
             <div class="monitor">
               <div class="bezel">
@@ -378,7 +381,7 @@
             <section class="office-ai oa-inline" id="galleryAIBox" aria-label="Gallery AI 總管"><h2>🎅 AI 總管 · Gallery</h2><p class="oa-sub">Side Business 各專案的進度、Next Step，直接問或叫我更新（和右下角聖誕老人是同一個對話）。</p><div id="galleryAI"></div></section>
 
           </div>
-          ${tpi ? `<section class="tpi-zone" id="tpiZone" data-ot="tpi" ${officeTab === "tpi" ? "" : "hidden"} style="--c:${accent(P.indexOf(tpi))}">
+          ${tpiOn ? `<section class="tpi-zone" id="tpiZone" data-ot="tpi" ${officeTab === "tpi" ? "" : "hidden"} style="--c:${accent(P.indexOf(tpi))}">
             <div class="tz-head"><p class="eyebrow">TPI · 本業</p><h2>TPI 工作區</h2><span>獨立於 Side Business：專案進度 + 專屬 AI</span><a class="tz-aiso" href="https://wcsodw1.github.io/AISO_Platform/" target="_blank" rel="noopener" title="在新分頁開啟 AISO Platform">進入 AISO Platform ↗</a></div>
             <div class="tz-grid">
               <div class="tz-prog">
