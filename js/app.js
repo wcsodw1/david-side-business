@@ -242,11 +242,37 @@
   let pgEdit = null;   // { s: 區塊序號, i: 項目序號（-1 = 新增中） }
   const pgLocal = () => { try { return !!localStorage.getItem(PG_KEY); } catch (_) { return false; } };
   const pgBoard = () => { try { const t = localStorage.getItem(PG_KEY); if (t) { const b = JSON.parse(t); if (b && Array.isArray(b.sections)) return b; } } catch (_) {} return JSON.parse(JSON.stringify(SITE.progressBoard || { sections: [] })); };
-  const pgSave = (b) => { const d = new Date(); b.updated = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; try { localStorage.setItem(PG_KEY, JSON.stringify(b)); } catch (_) {} };
+  const pgSave = (b) => { const d = new Date(); b.updated = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; b.rev = Date.now(); try { localStorage.setItem(PG_KEY, JSON.stringify(b)); } catch (_) {} pgPush(b); };
   const pgNormPct = (v) => { v = String(v || "").trim().replace(/％/g, "%"); if (!v) return "—"; if (/^\d+(\s*-\s*\d+)?$/.test(v)) v += "%"; return v.replace(/\s+/g, ""); };
+  // ---- 雲端同步（Supabase）：SITE.sync = { url, anon } 有填才啟用；同步金鑰存在各裝置 localStorage（只在 App 裡輸入一次）----
+  const SYNC_KEY = "dsb-sync-key";
+  let pgSyncMsg = "", pgLastPull = 0;
+  const syncCfg = () => (SITE.sync && SITE.sync.url && SITE.sync.anon ? SITE.sync : null);
+  const syncKey = () => { try { return localStorage.getItem(SYNC_KEY) || ""; } catch (_) { return ""; } };
+  const syncOn = () => !!(syncCfg() && syncKey());
+  const syncRpc = async (fn, body) => { const c = syncCfg(); const r = await fetch(c.url.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: c.anon, Authorization: "Bearer " + c.anon }, body: JSON.stringify(body) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  const syncShow = (t) => { pgSyncMsg = t; const el = document.querySelector("[data-pgsync]"); if (el) el.textContent = t; };
+  const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const pgPush = async (b) => { if (!syncOn()) return; try { const r = await syncRpc("set_progress", { p_key: syncKey(), p_data: b, p_rev: b.rev || Date.now() }); syncShow(r && r.error ? "⚠️ 同步金鑰不對" : "☁️ 已同步 " + nowHM()); } catch (_) { syncShow("☁️ 離線，這次的修改會在下次連線時同步"); } };
+  // 回傳 true = 雲端比較新，已換成雲端版本（要重畫）
+  const pgPull = async (force) => {
+    if (!syncOn() || (!force && Date.now() - pgLastPull < 4000)) return false; pgLastPull = Date.now();
+    try {
+      const r = await syncRpc("get_progress", { p_key: syncKey() });
+      if (r && r.error) { syncShow("⚠️ 同步金鑰不對"); return false; }
+      let local = null; try { local = JSON.parse(localStorage.getItem(PG_KEY) || "null"); } catch (_) {}
+      const lrev = local && local.rev ? local.rev : 0, rrev = r && r.rev ? r.rev : 0;
+      if (r && r.empty || (local && lrev > rrev)) { const b = local || pgBoard(); if (!b.rev) b.rev = Date.now(); try { localStorage.setItem(PG_KEY, JSON.stringify(b)); } catch (_) {} await pgPush(b); return false; }
+      if (rrev > lrev && r.data && Array.isArray(r.data.sections)) { r.data.rev = rrev; try { localStorage.setItem(PG_KEY, JSON.stringify(r.data)); } catch (_) {} syncShow("☁️ 已同步 " + nowHM()); return true; }
+      syncShow("☁️ 已同步 " + nowHM()); return false;
+    } catch (_) { syncShow("☁️ 離線，稍後自動同步"); return false; }
+  };
   function bindProgress() {
     const again = () => { const y = scrollY; render(); scrollTo(0, y); };
     const pair = (v) => String(v).split(":").map(Number);
+    if (syncOn()) pgPull().then((ch) => { if (ch && !pgEdit) again(); });   // 進這頁就先看雲端有沒有比較新的
+    const sk = $("[data-pgsynckey]", app); if (sk) sk.addEventListener("submit", async (e) => { e.preventDefault(); const k = sk.k.value.trim(); if (!k) return; try { localStorage.setItem(SYNC_KEY, k); } catch (_) {} pgLastPull = 0; const ch = await pgPull(true); if (/金鑰不對/.test(pgSyncMsg)) { try { localStorage.removeItem(SYNC_KEY); } catch (_) {} alert("同步金鑰不對，請再輸入一次"); } again(); });
+    const so = $("[data-pgsyncoff]", app); if (so) so.addEventListener("click", () => { if (!confirm("關閉這台裝置的雲端同步？（進度資料仍保留在這台，只是不再和雲端同步）")) return; try { localStorage.removeItem(SYNC_KEY); } catch (_) {} pgSyncMsg = ""; again(); });
     if (pgFresh) { const fr = $(".pg-fresh", app); pgFresh = null; if (fr) setTimeout(() => fr.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }
     $$("[data-pgedit]", app).forEach((b) => b.addEventListener("click", () => { const [s, i] = pair(b.dataset.pgedit); pgEdit = { s, i }; again(); }));
     $$("[data-pgadd]", app).forEach((b) => b.addEventListener("click", () => { pgEdit = { s: +b.dataset.pgadd, i: -1 }; again(); }));
@@ -261,9 +287,11 @@
     const pf = $("[data-pgface]", app); if (pf) pf.addEventListener("click", () => { const r = window.__faceEnroll && window.__faceEnroll(); if (r && r.then) r.then(again); });
     const cp = $("[data-pgcopy]", app); if (cp) cp.addEventListener("click", async () => { const txt = "progressBoard: " + JSON.stringify(pgBoard(), null, 2); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (_) {} document.body.removeChild(ta); } cp.textContent = ok ? "✓ 已複製，貼給 Claude 即可" : "複製失敗，請長按選取"; setTimeout(() => { cp.textContent = "📋 複製給 Claude"; }, 2500); });
     const im = $("[data-pgimport]", app), box = $(".pg-imp", app); if (im && box) { im.addEventListener("click", () => { box.hidden = !box.hidden; if (!box.hidden) box.querySelector("textarea").focus(); });
-      box.querySelector("[data-pgimpgo]").addEventListener("click", () => { const t = box.querySelector("textarea").value, a0 = t.indexOf("{"), b0 = t.lastIndexOf("}"); let B = null; try { B = JSON.parse(t.slice(a0, b0 + 1)); } catch (_) {} if (!B || !Array.isArray(B.sections)) { alert("看不懂這段內容，請貼上「複製給 Claude」複製出來的整段文字"); return; } if (!confirm("用貼上的內容取代這台裝置目前的進度？")) return; try { localStorage.setItem(PG_KEY, JSON.stringify(B)); } catch (_) {} pgEdit = null; again(); }); }
-    const rs = $("[data-pgreset]", app); if (rs) rs.addEventListener("click", () => { if (!confirm("還原成網站上的版本？這台裝置上改的會消失。")) return; try { localStorage.removeItem(PG_KEY); } catch (_) {} pgEdit = null; again(); });
+      box.querySelector("[data-pgimpgo]").addEventListener("click", () => { const t = box.querySelector("textarea").value, a0 = t.indexOf("{"), b0 = t.lastIndexOf("}"); let B = null; try { B = JSON.parse(t.slice(a0, b0 + 1)); } catch (_) {} if (!B || !Array.isArray(B.sections)) { alert("看不懂這段內容，請貼上「複製給 Claude」複製出來的整段文字"); return; } if (!confirm("用貼上的內容取代這台裝置目前的進度？")) return; pgSave(B); pgEdit = null; again(); }); }
+    const rs = $("[data-pgreset]", app); if (rs) rs.addEventListener("click", () => { if (!confirm("還原成網站上的版本？這台裝置上改的會消失。")) return; if (syncOn()) pgSave(JSON.parse(JSON.stringify(SITE.progressBoard || { sections: [] }))); else { try { localStorage.removeItem(PG_KEY); } catch (_) {} } pgEdit = null; again(); });
   }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && syncOn() && /^#\/(progress|office)/.test(location.hash) && !pgEdit) pgPull().then((ch) => { if (ch && !pgEdit) render(); }); });
+  setInterval(() => { if (!document.hidden && syncOn() && /^#\/(progress|office)/.test(location.hash) && !pgEdit) pgPull(true).then((ch) => { if (ch && !pgEdit) { const y = scrollY; render(); scrollTo(0, y); } }); }, 30000);
   const views = {
     home() {
       return `<section class="gallery" id="gallery" aria-label="藝廊：用左右鍵走路"></section>`;
@@ -283,6 +311,7 @@
       return `<section class="page progress-page">
         <div class="pg-head"><p class="eyebrow">DAVID · NOW</p><h1>目前專案進度</h1>${B.updated ? `<span class="pg-upd">更新：${esc(B.updated)}${pgLocal() ? "（這台裝置的版本）" : ""}</span>` : ""}</div>
         <nav class="pg-go" aria-label="前往">${PHONE ? "" : `<a href="#/office">🏢 辦公室</a>`}<a href="#/">🏛 3D 藝廊</a></nav>
+        ${me && syncCfg() ? (syncKey() ? `<p class="pg-sync"><span data-pgsync>${esc(pgSyncMsg || "☁️ 雲端同步中…")}</span><button type="button" data-pgsyncoff>關閉同步</button></p>` : `<form class="pg-synckey" data-pgsynckey><b>☁️ 開啟雲端同步</b><span>輸入同步金鑰（只要輸入一次），手機、Safari、電腦就會看到同一份進度。</span><div><input type="password" name="k" placeholder="同步金鑰" autocomplete="off" required><button type="submit">開啟</button></div></form>`) : ""}
         ${me && window.FaceLogin && !window.FaceLogin.enrolled() ? `<button type="button" class="pg-faceset" data-pgface>👤 這支手機還沒設定人臉：點這裡用前鏡頭設定（之後打開 App 就刷臉）</button>` : ""}
         ${(B.sections || []).map((s, si) => `<section class="pg-sec pg-${esc(s.key || "")}"><h2>${esc(s.title)}<small>${(s.items || []).length}</small>${me ? `<button type="button" class="pg-add" data-pgadd="${si}">＋ 新增</button>` : ""}</h2><ul>${(pgEdit && pgEdit.s === si && pgEdit.i === -1) ? form({}, si, -1) : ""}${(s.items || []).map((x, ii) => item(x, si, ii)).join("")}</ul></section>`).join("")}
         ${me ? `<div class="pg-foot"><button type="button" data-pgcopy>📋 複製給 Claude</button><button type="button" data-pgimport>📥 貼上還原（從別台 / 舊 App 複製過來）</button><div class="pg-imp" hidden><textarea rows="5" placeholder="把「複製給 Claude」複製的內容貼在這裡" aria-label="貼上進度資料"></textarea><button type="button" data-pgimpgo>匯入</button></div>${pgLocal() ? `<button type="button" data-pgreset>還原網站版</button>` : ""}<p>在這裡改的只存在這台手機。想讓所有裝置都一樣，按「複製給 Claude」貼給我。</p></div>` : ""}

@@ -23,6 +23,8 @@ window.SITE = {
   posterPhotos: ["chanyeol-1.jpg", "chanyeol-2.jpg", "chanyeol-3.jpg", "chanyeol-4.jpg", "chanyeol-5.jpg", "chanyeol-6.jpg", "chanyeol-7.jpg"],   // 照片來源與授權見 README 與二樓海報旁的標註（CC BY 4.0）
   // 手機 App 一進去看到的「目前專案進度」（David 2026-11-28 提供的表）。要更新就改這裡：
   //   rank = 順位（只有 On-Process 用）、status = 狀態文字、desc = 一句話、pct = 百分比文字（"60-70%" / "10%" / "—"）
+  // 進度頁雲端同步（Supabase）。url / anon 填好才會啟用（anon key 是設計成可公開的網站金鑰；真正的「同步金鑰」只存在 App 裡）。設定步驟見 supabase/progress-sync.sql
+  sync: { url: "", anon: "" },
   progressBoard: {
     updated: "2026-11-28",
     sections: [
