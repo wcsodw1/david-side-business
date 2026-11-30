@@ -654,6 +654,17 @@
     render();
     if (window.TpiVault) window.TpiVault.ready.then((ok) => { if (ok) { if (window.Store) window.Store.init(P); buildMega(); render(); } });
   }
+  // ---- 訪客（來看房的人）的登入頁：室內設計淺色底，標題只寫「House 中山區龍江路」----
+  // 登入前分不出是誰，所以用兩種方式判斷：訪客專用連結 ?g=house，或這台裝置上次是訪客登入（localStorage）；David / Aeris 登入後會清掉
+  const SKIN_KEY = "dsb-gate-skin";
+  const gateSkin = (on) => {
+    document.body.classList.toggle("gate-house", !!on);
+    const h = $("#gate h1"); if (!h) return;
+    if (!h.dataset.orig) h.dataset.orig = h.textContent;
+    h.textContent = on ? "House 中山區龍江路" : h.dataset.orig;
+  };
+  const gateSkinSet = (on) => { try { if (on) localStorage.setItem(SKIN_KEY, "house"); else localStorage.removeItem(SKIN_KEY); } catch (_) {} gateSkin(on); };
+  gateSkin((() => { let q = ""; try { q = new URLSearchParams(location.search).get("g") || ""; } catch (_) {} if (q === "house") { gateSkinSet(true); return true; } try { return localStorage.getItem(SKIN_KEY) === "house"; } catch (_) { return false; } })());
   function lock() {
     document.title = SITE.name || "David's Side Business";
     try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); sessionStorage.removeItem(OFFICE_KEY); sessionStorage.removeItem("dsb-tpi"); } catch (_) {}
@@ -676,6 +687,7 @@
       if (window.PERSONA === "gallery") setGallery();
       if (window.PERSONA === "guest") { window.GUEST_NAME = ha === LYJ_HASH ? "林晏如" : ha === ALBERT_HASH ? "AlbertYao" : ha === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = ha === ALBERT_HASH ? "albert" : ha === LYH_HASH ? "lyh" : "guest"; } else if (window.PERSONA === "agent") window.GUEST_NAME = "David（房仲）";
       try { ($("#remember").checked ? localStorage : sessionStorage).setItem(KEY, window.PERSONA === "aeris" ? AERIS_HASH : window.GUESTLIKE || window.GALLERYGUEST ? ha : PASS_HASH); } catch (_) {}
+      gateSkinSet(window.GUESTLIKE);   // 訪客登入 → 之後這台的登入頁都是「House 中山區龍江路」；其他人登入就換回原本的
       { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } }
       enter();
     } else {
@@ -699,7 +711,7 @@
   window.addEventListener("ai:applied", () => { if (document.body.classList.contains("locked") || window.Gallery3D && window.Gallery3D.active) return; const y = scrollY; render(); requestAnimationFrame(() => scrollTo(0, y)); });
 
   /* ---------- 人臉解鎖（方便功能；詳見 js/face.js）---------- */
-  const faceEnter = () => { window.PERSONA = "david"; window.GUESTLIKE = false; try { sessionStorage.setItem(KEY, PASS_HASH); } catch (_) {} { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } } enter(); };
+  const faceEnter = () => { window.PERSONA = "david"; window.GUESTLIKE = false; gateSkinSet(false); try { sessionStorage.setItem(KEY, PASS_HASH); } catch (_) {} { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } } enter(); };
   const faceGo = async () => { const F = window.FaceLogin; if (!F || !F.enrolled()) return; const c = await F.scan(); if (!c) return; if (c.tp && window.TpiVault) await window.TpiVault.unlock(c.tp, c.tk);
     if (c.pw) { const siteOk = await sha256(String(c.pw).trim()) === PASS_HASH; if (!siteOk) { $("#gateError").textContent = "網站密碼已變更，請用密碼進入後重新登錄人臉"; return; } const offOk = !!c.op && await sha256(c.op) === OFFICE_HASH; F.upgrade({ site: true, office: true }); { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} } faceEnter(); return; }   // 舊版登錄：驗證後改存旗標、刪掉明碼
     try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {}   // 一次刷臉通過兩層：網站 + 辦公室
