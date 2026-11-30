@@ -217,7 +217,7 @@ window.PROJECTS = [
     category: "Software",
     status: "building",
     progress: 25,
-    wbDefault: { status: "ON PROCESS", note: "第一階段 POC 完成：依原 App 截圖還原全部畫面與跳轉、可安裝到主畫面（離線可開）、ENLIGHT SPACE DESIGN Logo、五款 UI 風格與各自 Logo。三階段規劃已排好。", noteAt: "2026-11-30", next: "確認三個假設（開發人力、單一公司或 SaaS、屋主是否用 LINE 登入），再啟動第二階段 MVP：資料表設計＋FastAPI＋PostgreSQL。" },
+    wbDefault: { status: "ON PROCESS", note: "第一階段 POC 完成：依原 App 截圖還原全部畫面與跳轉、可安裝到主畫面（離線可開）、ENLIGHT SPACE DESIGN Logo、五款 UI 風格與各自 Logo。三階段規劃已排好。", noteAt: "2026-11-30", next: "11/28 會議：Enlight Space 準備製作 App 所需資訊；D'S APP 整理 DB 與固定軟體成本、規劃架構優化。之後選定方案（建議 Supabase）並啟動第二階段 MVP。" },
     summary: "ENLIGHT SPACE DESIGN 室內設計 App：設計師與屋主共用的施工進度、請款與重點確認 App（手機版 POC，可安裝到主畫面，之後整合進 Gallery）。",
     tasks: [
       {name:"POC：依截圖還原 UI 與跳轉流程",pri:"P0",owner:"David",status:"Done",progress:100,start:"2026-11-24",end:"2026-11-24",note:"10 張截圖、專案列表／首頁／進度／請款／重點確認"},
@@ -225,7 +225,9 @@ window.PROJECTS = [
       {name:"品牌 Logo：ENLIGHT SPACE DESIGN",pri:"P1",owner:"David",status:"Done",progress:100,start:"2026-11-25",end:"2026-11-25",note:"App 圖示、開啟畫面"},
       {name:"五款 UI 風格＋客製化 Logo",pri:"P1",owner:"David",status:"Done",progress:100,start:"2026-11-26",end:"2026-11-28",note:"工業風／歐風／美式 Tropical／日系無印良品／日系京都"},
       {name:"三階段規劃",pri:"P1",owner:"David",status:"Done",progress:100,start:"2026-11-30",end:"2026-11-30",note:"UI 優化／資料庫串接／權限管理／Py-run 測試／陪跑服務"},
-      {name:"確認規劃假設",pri:"P0",owner:"David",status:"To Do",progress:0,start:"2026-12-01",end:"2026-12-05",note:"開發人力、單一公司或 SaaS、屋主 LINE 登入"},
+      {name:"Enlight Space：準備製作 App 所需資訊",pri:"P0",owner:"Enlight Space",status:"To Do",progress:0,start:"2026-11-30",end:"2026-12-12",note:"品牌、人員角色、真實案場與照片、工程流程、請款規則（清單：interior-design-app/docs/meeting-2026-11-28.md）"},
+      {name:"D'S APP：整理 DB 與固定軟體成本",pri:"P0",owner:"David",status:"Doing",progress:40,start:"2026-11-30",end:"2026-12-05",note:"資料表草案與兩種方案月費已整理（Supabase 約 NT$800–1,000／月）"},
+      {name:"D'S APP：規劃架構優化",pri:"P0",owner:"David",status:"Doing",progress:30,start:"2026-11-30",end:"2026-12-05",note:"資料上雲、照片儲存、程式模組化、風格設定檔化、獨立 repo；含確認人力／SaaS／LINE 登入"},
       {name:"第二階段：資料表設計＋後端 API",pri:"P0",owner:"David",status:"To Do",progress:0,start:"2026-12-07",end:"2026-12-25",note:"FastAPI＋PostgreSQL（或 Supabase）"},
       {name:"第二階段：照片上傳、登入、補齊編輯畫面",pri:"P0",owner:"David",status:"To Do",progress:0,start:"2026-12-28",end:"2027-01-15",note:"資料上雲端、多台手機同步"},
       {name:"第二階段：Py-run 測試＋自動化",pri:"P1",owner:"David",status:"To Do",progress:0,start:"2026-12-07",end:"2027-01-15",note:"pytest＋Playwright（Python）、GitHub Actions"},
@@ -235,6 +237,7 @@ window.PROJECTS = [
     links: [{ label: "手機 App Demo（POC）", url: "interior-design-app/" }, { label: "安裝到主畫面說明", url: "interior-design-app/install.html" }, { label: "五款風格", url: "interior-design-app/themes/" }],
     updates: [
       { date: "2026-11-30", title: "第一階段 POC 完成、三階段規劃", text: "POC 完成（UI 還原、可安裝、Logo、五款風格）。接下來：第二階段 MVP（UI 優化＋資料庫串接）、第三階段 Beta（權限管理＋真實案場）、第四階段正式上線（壓力測試＋陪跑），Py-run 測試貫穿每一階段。" },
+      { date: "2026-11-28", title: "會議結論", text: "Enlight Space：準備製作 App 所需資訊。D'S APP：整理 DB 與基本 App 固定軟體成本、規劃架構優化。紀錄與清單在 interior-design-app/docs/meeting-2026-11-28.md。" },
       { date: "2026-11-28", title: "五款風格客製化 Logo", text: "每款都有對應名字的 Logo：京都五重塔、工業風愛迪生籠燈與工字鋼、歐風拱窗與水晶吊燈、Tropical 棕櫚樹與夕陽、無印和紙燈籠；開啟畫面、App 圖示與總覽頁都已換上。" },
       { date: "2026-11-27", title: "五款不同 UI 風格", text: "五款不只換色：各自有不同的字體、圓角、邊框、陰影與裝飾（工業風模版字與警示斜紋、歐風襯線與拱窗、Tropical 粗描邊錯位陰影、無印細字髮絲線、京都明朝體與朱印章），功能與流程一致。" },
       { date: "2026-11-26", title: "五款風格 App", text: "工業風、歐風、美式 Tropical、日系無印良品、日系京都：版面與功能一致，只換背景色與文字顏色，每款都能各自安裝到主畫面。" },
