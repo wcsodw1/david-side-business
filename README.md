@@ -45,3 +45,9 @@ python3 -m http.server 5173
 | `chanyeol-7.jpg` | ggbye1127 | Chanyeol at a Dynamic Duo concert on December 8, 2019.jpg |
 
 授權全文：https://creativecommons.org/licenses/by/4.0/
+
+## 訪客專用登入頁（house.html）
+
+`house.html` 是給訪客直接使用的獨立入口：只有「House 中山區龍江路」一個密碼欄，沒有 Admin 選項；只接受訪客密碼（guest / agent），Admin、Aeris、Gallery 密碼在這一頁一律不通過，登入狀態也跟 David 自己的登入分開存（`dsb-house-unlocked`）。有自己的 `house.webmanifest`，可以單獨「加入主畫面」。
+
+`house.html` 由 `index.html` 自動產生，改了 `index.html`（含 `?v=` 版本戳）後請執行：`python3 scripts/sync-house.py`

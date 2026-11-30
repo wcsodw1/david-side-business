@@ -9,7 +9,8 @@
        足以擋一般訪客，但擋不住有心人。請勿放真正機密的資料。
      ============================================================ */
   const PASS_HASH = "e35cb0b39a3c9730ea7744c873ba8708f63d7f663acf56223045ab88f3167a1c";
-  const KEY = "dsb-unlocked";
+  const HOUSE_ONLY = !!window.HOUSE_ONLY;   // house.html：只給訪客用的獨立登入頁（沒有 Admin 選項，Admin / Aeris / Gallery 密碼不通過）
+  const KEY = HOUSE_ONLY ? "dsb-house-unlocked" : "dsb-unlocked";   // 獨立登入狀態，不跟 David 自己的登入互相影響
   const OFFICE_KEY = "dsb-office", OFFICE_HASH = "e6207542afa9e43cb59bf41af439c06ebb9a5b1c0652e3dcdb14b0b81931873a";   // 辦公室另設密碼（只存 SHA-256，不存明碼）
   let updTab = "gallery";   // 最新動態：藝廊 / TPI
   let officeTab = "tpi";   // 辦公室上方兩個類型：gallery（Side Business 儀表板）/ tpi（TPI 工作區）
@@ -668,9 +669,9 @@
   $$('#gate input[name="gmode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) gateMode(r.value, true); }));
   { let q = ""; try { q = new URLSearchParams(location.search).get("g") || ""; localStorage.removeItem("dsb-gate-skin"); } catch (_) {}
     let m = "admin";
-    if (q === "house") m = "guest";
+    if (q === "house" || HOUSE_ONLY) m = "guest";
     else if (!(window.FaceLogin && window.FaceLogin.enrolled())) { try { if (localStorage.getItem(MODE_KEY) === "guest") m = "guest"; } catch (_) {} }   // 設過人臉的是 David 自己的裝置：預設 Admin，才會一打開就刷臉
-    gateMode(m, q === "house"); }
+    gateMode(m, q === "house" && !HOUSE_ONLY); }
   function lock() {
     document.title = SITE.name || "David's Side Business";
     try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); sessionStorage.removeItem(OFFICE_KEY); sessionStorage.removeItem("dsb-tpi"); } catch (_) {}
@@ -687,7 +688,8 @@
     const v = $("#pw").value;
     if (!v) return;
     const hv = await sha256(v.trim()), ha = await sha256(v.trim().toLowerCase());   // Aeris 的密碼不分大小寫
-    if (hv === PASS_HASH || ha === AERIS_HASH || AERIS_ALT.includes(ha) || ha === GUEST_HASH || GUEST_ALT.includes(ha) || ha === AGENT_HASH || ha === GALLERY_HASH) {
+    const houseOk = ha === GUEST_HASH || GUEST_ALT.includes(ha) || ha === AGENT_HASH;
+    if (HOUSE_ONLY ? houseOk : (hv === PASS_HASH || ha === AERIS_HASH || AERIS_ALT.includes(ha) || ha === GUEST_HASH || GUEST_ALT.includes(ha) || ha === AGENT_HASH || ha === GALLERY_HASH)) {
       window.PERSONA = hv === PASS_HASH ? "david" : ha === GALLERY_HASH ? "gallery" : ha === AGENT_HASH ? "agent" : (ha === GUEST_HASH || GUEST_ALT.includes(ha)) ? "guest" : "aeris";
       window.GUESTLIKE = window.PERSONA === "guest" || window.PERSONA === "agent";
       if (window.PERSONA === "gallery") setGallery();
@@ -733,6 +735,6 @@
   window.__faceEnroll = faceEnroll;
   ["#faceEnroll", "#faceNav"].forEach((q) => { const el = $(q); if (el) el.addEventListener("click", faceEnroll); });
   let ok = false;
-  try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = k === PASS_HASH || k === AERIS_HASH || k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH || k === AGENT_HASH || k === GALLERY_HASH; if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH) { window.PERSONA = "guest"; window.GUESTLIKE = true; window.GUEST_NAME = k === LYJ_HASH ? "林晏如" : k === ALBERT_HASH ? "AlbertYao" : k === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = k === ALBERT_HASH ? "albert" : k === LYH_HASH ? "lyh" : "guest"; } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
+  try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = (!HOUSE_ONLY && (k === PASS_HASH || k === AERIS_HASH)) || k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH || k === AGENT_HASH || (!HOUSE_ONLY && k === GALLERY_HASH); if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH) { window.PERSONA = "guest"; window.GUESTLIKE = true; window.GUEST_NAME = k === LYJ_HASH ? "林晏如" : k === ALBERT_HASH ? "AlbertYao" : k === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = k === ALBERT_HASH ? "albert" : k === LYH_HASH ? "lyh" : "guest"; } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
   if (ok) enter(); else { setTimeout(() => $("#pw").focus(), 50); let sw2 = false; try { sw2 = sessionStorage.getItem(SW_KEY) === "1"; } catch (_) {} if (!sw2 && window.FaceLogin && window.FaceLogin.enrolled() && gateModeNow() === "admin") faceGo(); }
 })();
