@@ -30,8 +30,24 @@
     o.video.muted = true; o.video.setAttribute("playsinline", ""); o.video.setAttribute("webkit-playsinline", "");   // iOS Safari 需要
     o.video.srcObject = o.stream; await o.video.play();
   }
-  const safeDetect = async (f, v) => { try { return await detect(f, v); } catch (_) { return null; } };
-  const detect = (f, v) => f.detectSingleFace(v, new f.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks(true).withFaceDescriptor();
+  /* 偵測：iOS Safari 直接餵 <video> 給 tfjs 常常拿到黑畫面 / 全 0 → 先把影像畫到 canvas 再偵測；多次偵測不到就換成 CPU 後端重試；
+     畫面上會顯示後端與最後一次錯誤，方便判斷是「真的沒看到臉」還是「偵測器壞了」。 */
+  const diag = { err: "", miss: 0, cpu: false, bright: -1 };
+  let cv = null;
+  const frame = (v) => {
+    const vw = v.videoWidth || 0, vh = v.videoHeight || 0; if (!vw || !vh) return v;
+    const k = Math.min(1, 480 / Math.max(vw, vh)), w = Math.round(vw * k), h = Math.round(vh * k);
+    cv = cv || document.createElement("canvas"); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(v, 0, 0, w, h);
+    try { const d = c.getImageData(0, 0, w, h).data; let t = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 97) { t += d[i] + d[i + 1] + d[i + 2]; n += 3; } diag.bright = Math.round(t / n); } catch (_) {}   // 平均亮度：0 = 鏡頭畫面是全黑
+    return cv;
+  };
+  const detect = (f, v) => f.detectSingleFace(frame(v), new f.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 })).withFaceLandmarks(true).withFaceDescriptor();
+  const safeDetect = async (f, v) => {
+    try { const r = await detect(f, v); if (r) { diag.miss = 0; diag.err = ""; } else diag.miss++; if (!r && diag.miss === 8 && !diag.cpu && f.tf) { diag.cpu = true; try { await f.tf.setBackend("cpu"); await f.tf.ready(); } catch (e) { diag.err = "切換 CPU 失敗：" + (e && e.message || e); } } return r || null; }
+    catch (e) { diag.err = String(e && e.message || e).slice(0, 80); diag.miss++; if (!diag.cpu && f.tf) { diag.cpu = true; try { await f.tf.setBackend("cpu"); await f.tf.ready(); } catch (_) {} } return null; }
+  };
+  const missMsg = (f) => { let b = ""; try { b = f && f.tf ? f.tf.getBackend() : ""; } catch (_) {} return "沒看到臉，請正對鏡頭" + (diag.miss >= 6 ? `（${b || "?"}${diag.bright >= 0 ? " · 亮度" + diag.bright : ""}${diag.err ? " · " + diag.err : ""}）` : ""); };
 
   /* 辨識：比對成功回傳 {pw,tp,tk}，取消 / 逾時回傳 null */
   async function scan() {
@@ -45,7 +61,7 @@
       while (!o.dead && Date.now() - t0 < 45000) {
         const r = await safeDetect(f, o.video);
         if (r) { const m = Math.min(...saved.d.map((d) => dist(d, r.descriptor))); hits = m < TH ? hits + 1 : 0; o.status(m < TH ? "確認中…" : "不是已登錄的人"); if (hits >= 3) { o.close(); return { pw: saved.pw, tp: saved.tp, tk: saved.tk, op: saved.op || "" }; } }
-        else { hits = 0; o.status("沒看到臉，請正對鏡頭"); }
+        else { hits = 0; o.status(missMsg(f)); }
         await sleep(350);
       }
       if (!o.dead) o.status("逾時，請改用密碼"); await sleep(1200);
@@ -63,7 +79,7 @@
       const d = [], t0 = Date.now();
       while (!o.dead && d.length < n && Date.now() - t0 < 40000) {
         const r = await safeDetect(f, o.video);
-        if (r) { d.push(Array.from(r.descriptor)); o.status(`${label} ${d.length}/${n}（稍微轉動頭部）`); await sleep(600); } else { o.status("沒看到臉，請正對鏡頭"); await sleep(300); }
+        if (r) { d.push(Array.from(r.descriptor)); o.status(`${label} ${d.length}/${n}（稍微轉動頭部）`); await sleep(600); } else { o.status(missMsg(f)); await sleep(300); }
       }
       return o.dead ? null : d.length < n ? (o.status("拍攝不足，請重試"), null) : d;
     };
@@ -89,7 +105,7 @@
           const tp = q("tp").value.trim(), tk = q("tk").value.trim();
           const err = opts && opts.verify ? await opts.verify(tp, tk) : ""; if (err) { o.status(err); btn.disabled = false; return; }
           o.status("載入辨識模型…"); const d = await grab(6, "登錄中（目前的樣子）"); if (!d) { btn.disabled = false; return; }
-          localStorage.setItem(KEY, JSON.stringify({ d, site: 1, office: opts && opts.office ? 1 : 0, tp, tk, at: Date.now() })); ["tp", "tk"].forEach((n) => { q(n).value = ""; });
+          localStorage.setItem(KEY, JSON.stringify({ d, site: 1, office: 1, tp, tk, at: Date.now() })); ["tp", "tk"].forEach((n) => { q(n).value = ""; });
           o.redo = false; o.status("✅ 已登錄，以後用鏡頭就能進入（不用再輸入網站密碼）。想更穩可以換一種樣子（拿下／戴上眼鏡）再加一次，不需要就按「完成」。"); paintBtns();
         } catch (er) { o.status("失敗：" + (er && er.message || er)); btn.disabled = false; }
       });

@@ -14,7 +14,12 @@
   let updTab = "gallery";   // 最新動態：藝廊 / TPI
   let officeTab = "tpi";   // 辦公室上方兩個類型：gallery（Side Business 儀表板）/ tpi（TPI 工作區）
   let wbPage = 0;   // 辦公室看板目前在第幾頁
-  const officeOpen = () => { try { return sessionStorage.getItem(OFFICE_KEY) === OFFICE_HASH; } catch (_) { return false; } };
+  const officeOpen = () => { if (window.PERSONA === "david") return true;   // David 不用辦公室密碼（2026-11-29）
+    try { return sessionStorage.getItem(OFFICE_KEY) === OFFICE_HASH; } catch (_) { return false; } };
+  // 手機（觸控＋窄螢幕，含加到主畫面的 App）：一層登入 —— 人臉或網站密碼通過就直接進辦公室，不再問辦公室密碼；一進去先看「目前專案進度」（David 2026-11-28）
+  const PHONE = (() => { try { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600; } catch (_) { return false; } })();
+  window.IS_PHONE = PHONE; if (PHONE) document.documentElement.classList.add("phone");
+  const openOffice = () => { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} };
   // 辦公室權限閘：機器人 / AI 總管也要先輸入辦公室密碼（這個分頁輸入過一次就不再問）
   window.OfficeGate = {
     isOpen: () => officeOpen(),
@@ -22,22 +27,29 @@
       if (officeOpen()) return cb();
       if (document.getElementById("ogOv")) return;
       const ov = document.createElement("div"); ov.id = "ogOv";
-      ov.innerHTML = `<form class="og-card" autocomplete="off"><h3>🔒 辦公室權限</h3><p>機器人 / AI 總管在辦公室裡，請輸入辦公室密碼。</p><input type="password" placeholder="辦公室密碼" aria-label="辦公室密碼"><div class="og-err"></div><div class="og-b"><button type="button" data-no>取消</button><button type="submit">進入</button></div></form>`;
+      ov.innerHTML = `<form class="og-card" autocomplete="off"><h3>🔒 辦公室權限</h3><p>機器人 / AI 總管在辦公室裡，請輸入辦公室密碼。</p><button type="button" data-face class="og-facebtn" hidden>👤 人臉進入</button><input type="password" placeholder="辦公室密碼" aria-label="辦公室密碼"><div class="og-err"></div><div class="og-b"><button type="button" data-no>取消</button><button type="submit">進入</button></div></form>`;
       document.body.appendChild(ov);
       const f = ov.querySelector("form"), inp = ov.querySelector("input"), err = ov.querySelector(".og-err"), done = () => { ov.parentNode && ov.parentNode.removeChild(ov); };
       ["keydown", "keyup", "keypress"].forEach((t) => ov.addEventListener(t, (e) => { e.stopPropagation(); if (t === "keydown" && e.key === "Escape") done(); }));
       ov.querySelector("[data-no]").addEventListener("click", done);
       f.addEventListener("submit", async (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; if (await sha256(v) === OFFICE_HASH) { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} done(); cb(); } else { err.textContent = "密碼不正確"; f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); inp.select(); } });
-      setTimeout(() => inp.focus(), 30);
+      const F = window.FaceLogin;
+      if (F && F.enrolled()) {   // 人臉優先：先跳出鏡頭，不行再輸入密碼
+        const p = ov.querySelector("p"); if (p) p.textContent = "按「人臉進入」用鏡頭；不行的話，請輸入辦公室密碼。";
+        const fb = ov.querySelector("[data-face]"); fb.hidden = false;
+        const go = async () => { const c = await F.scan(); if (!c || !ov.isConnected) return; try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} if (c.tp && window.TpiVault) await window.TpiVault.unlock(c.tp, c.tk); done(); cb(); };
+        fb.addEventListener("click", go); setTimeout(go, 200);
+      } else { const p = ov.querySelector("p"); if (p) p.textContent = "請輸入辦公室密碼。（登入後到「其他 → 人臉登錄」設定這台裝置，之後按辦公室就直接刷臉）"; setTimeout(() => inp.focus(), 30); }
     },
   };
   const AERIS_HASH = "d0f5fe6b15cee2b54a6a8acb222a35cea48bb69171af2ff42d4049bd067fc1f8";                     // Aeris 玩家密碼（不分大小寫，只存雜湊）
   const AERIS_ALT = ["d66a93cd9ae701f79c00514fff5ac6846623e5b61c3113b0a1482369b4861a6c"];                    // 常見的另一種拼法                     // 朋友用的密碼（Aeris 玩家模式），只存雜湊
-  const GUEST_HASH = "84983c60f7daadc1cb8698621f802c0d9f9a3c3c295c810748fb048115c186ec";   // 訪客密碼 guest（不分大小寫，只存雜湊）：只能在二樓房間走動，看不到屋外，不能進辦公室 / 白板 / NEWS
-  const LYJ_HASH = "de6d23fe62808d9e7e3e324d94db6cffefba6994f935aa630c0826801d6f8f6d";   // 訪客「林晏如」的密碼 LYJ（不分大小寫，只存雜湊）；登入後歡迎詞顯示她的名字
-  const HOUSE_HASH = "36b940ab36b32cd70ef1d0922cff8233bff581f67d7b9a00658df21a35b30d00";   // 訪客「guest-house」密碼（不分大小寫，只存雜湊）：只能在 3D 二樓房間走動
+  const GUEST_HASH = "1a8733e759e0b93e4d9325f10c036b29c5eefa4842d9d75b397fe5b845bf4bad";   // 訪客「林晏如」的密碼 guest-LYJ（不分大小寫，只存雜湊）：原本 guest 與 LYJ 兩組合併成這一組；只能在二樓房間走動，看不到屋外，不能進辦公室 / 白板 / NEWS
+  const LYJ_HASH = GUEST_HASH;   // 同一組（guest-LYJ）：登入後歡迎詞顯示「林晏如」
   const GALLERY_HASH = "549fdf0c2549bbdefb86167a8a822ec88fc03bd4caedb060b62a2050bf71636a";   // 訪客「guest-gallery」密碼（不分大小寫，只存雜湊）：可逛 3D 藝廊，但沒有機器人 / AI 總管 / 專案進度 / 辦公室 / NEWS
-  const GUEST_ALT = [LYJ_HASH, HOUSE_HASH];
+  const ALBERT_HASH = "894b099cdfd6e15b4693e9595e7e7ce2331850efca914c90cdbf65b8eea8f6f3";   // 訪客「AlbertYao」的密碼 guest-Albert（不分大小寫，只存雜湊）：來看房的男生訪客，只能在二樓房間走動；外型是男生（黑色立領襯衫）
+  const LYH_HASH = "296ae7f3aeb58aabff093df1ca33c1cad410ae4774ae54adf7f169da96a6ca7e";   // 訪客「林彥宏」的密碼 guest-林彥宏（不分大小寫，只存雜湊）：權限同 guest-Albert，只能在二樓房間走動；外型 lyh（黑色飛行外套＋白襯衫）
+  const GUEST_ALT = [ALBERT_HASH, LYH_HASH];
   const AGENT_HASH = "3cce5ca57826b4509c7d1ffea69aaa803428a73c7838065a249c9c44f3d0e89e";   // 房仲 David 的密碼 guest-agent（只存雜湊）：跟訪客同一個二樓空間；沒人登入時，房仲 David 站在門口講解
   const VIEWER_HASH = "";   // （唯讀客人模式已停用：david-guest 改為一般訪客，專案進度 / AI / 機器人只有 admin 能用）   // 客人（唯讀）密碼 david-guest（不分大小寫，只存雜湊）：只能看辦公室儀表板 / 專案進度表 / 進度總覽 / 專案頁，不能改任何資料、沒有 AI 總管 / NEWS / 3D 藝廊
   window.PERSONA = "david"; window.GUESTLIKE = false; window.VIEWER = false; window.GALLERYGUEST = false;
@@ -224,9 +236,86 @@
       </a>`;
   }
 
+  // ---- 目前專案進度（#/progress）：可直接在頁面上改 / 新增 / 刪除；存在這台裝置（localStorage），預設值來自 data/projects.js ----
+  const PG_KEY = "dsb-progress", PG_SECS = ["top", "on", "todo", "block"], PG_LABEL = { top: "Main Job", on: "On-Process", todo: "TODO", block: "Block" }, PG_TITLE = { top: "🔝 Main Job (TOP)", on: "🔥 On-Process", todo: "📝 TODO", block: "🧱 Block" };
+  let pgFresh = null;   // 剛儲存的那一筆：重畫後捲到它並閃一下
+  let pgEdit = null;   // { s: 區塊序號, i: 項目序號（-1 = 新增中） }
+  const pgLocal = () => { try { return !!localStorage.getItem(PG_KEY); } catch (_) { return false; } };
+  const pgBoard = () => { try { const t = localStorage.getItem(PG_KEY); if (t) { const b = JSON.parse(t); if (b && Array.isArray(b.sections)) return b; } } catch (_) {} return JSON.parse(JSON.stringify(SITE.progressBoard || { sections: [] })); };
+  const pgSave = (b) => { const d = new Date(); b.updated = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; b.rev = Date.now(); try { localStorage.setItem(PG_KEY, JSON.stringify(b)); } catch (_) {} pgPush(b); };
+  const pgNormPct = (v) => { v = String(v || "").trim().replace(/％/g, "%"); if (!v) return "—"; if (/^\d+(\s*-\s*\d+)?$/.test(v)) v += "%"; return v.replace(/\s+/g, ""); };
+  // ---- 雲端同步（Supabase）：SITE.sync = { url, anon } 有填才啟用；同步金鑰存在各裝置 localStorage（只在 App 裡輸入一次）----
+  const SYNC_KEY = "dsb-sync-key";
+  let pgSyncMsg = "", pgLastPull = 0;
+  const syncCfg = () => (SITE.sync && SITE.sync.url && SITE.sync.anon ? SITE.sync : null);
+  const syncKey = () => { try { return localStorage.getItem(SYNC_KEY) || ""; } catch (_) { return ""; } };
+  const syncOn = () => !!(syncCfg() && syncKey());
+  const syncRpc = async (fn, body) => { const c = syncCfg(); const r = await fetch(c.url.replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", apikey: c.anon, Authorization: "Bearer " + c.anon }, body: JSON.stringify(body) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  const syncShow = (t) => { pgSyncMsg = t; const el = document.querySelector("[data-pgsync]"); if (el) el.textContent = t; };
+  const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const pgPush = async (b) => { if (!syncOn()) return; try { const r = await syncRpc("set_progress", { p_key: syncKey(), p_data: b, p_rev: b.rev || Date.now() }); syncShow(r && r.error ? "⚠️ 同步金鑰不對" : "☁️ 已同步 " + nowHM()); } catch (_) { syncShow("☁️ 離線，這次的修改會在下次連線時同步"); } };
+  // 回傳 true = 雲端比較新，已換成雲端版本（要重畫）
+  const pgPull = async (force) => {
+    if (!syncOn() || (!force && Date.now() - pgLastPull < 4000)) return false; pgLastPull = Date.now();
+    try {
+      const r = await syncRpc("get_progress", { p_key: syncKey() });
+      if (r && r.error) { syncShow("⚠️ 同步金鑰不對"); return false; }
+      let local = null; try { local = JSON.parse(localStorage.getItem(PG_KEY) || "null"); } catch (_) {}
+      const lrev = local && local.rev ? local.rev : 0, rrev = r && r.rev ? r.rev : 0;
+      if (r && r.empty || (local && lrev > rrev)) { const b = local || pgBoard(); if (!b.rev) b.rev = Date.now(); try { localStorage.setItem(PG_KEY, JSON.stringify(b)); } catch (_) {} await pgPush(b); return false; }
+      if (rrev > lrev && r.data && Array.isArray(r.data.sections)) { r.data.rev = rrev; try { localStorage.setItem(PG_KEY, JSON.stringify(r.data)); } catch (_) {} syncShow("☁️ 已同步 " + nowHM()); return true; }
+      syncShow("☁️ 已同步 " + nowHM()); return false;
+    } catch (_) { syncShow("☁️ 離線，稍後自動同步"); return false; }
+  };
+  function bindProgress() {
+    const again = () => { const y = scrollY; render(); scrollTo(0, y); };
+    const pair = (v) => String(v).split(":").map(Number);
+    if (syncOn()) pgPull().then((ch) => { if (ch && !pgEdit) again(); });   // 進這頁就先看雲端有沒有比較新的
+    const sk = $("[data-pgsynckey]", app); if (sk) sk.addEventListener("submit", async (e) => { e.preventDefault(); const k = sk.k.value.trim(); if (!k) return; try { localStorage.setItem(SYNC_KEY, k); } catch (_) {} pgLastPull = 0; const ch = await pgPull(true); if (/金鑰不對/.test(pgSyncMsg)) { try { localStorage.removeItem(SYNC_KEY); } catch (_) {} alert("同步金鑰不對，請再輸入一次"); } again(); });
+    const so = $("[data-pgsyncoff]", app); if (so) so.addEventListener("click", () => { if (!confirm("關閉這台裝置的雲端同步？（進度資料仍保留在這台，只是不再和雲端同步）")) return; try { localStorage.removeItem(SYNC_KEY); } catch (_) {} pgSyncMsg = ""; again(); });
+    if (pgFresh) { const fr = $(".pg-fresh", app); pgFresh = null; if (fr) setTimeout(() => fr.scrollIntoView({ block: "center", behavior: "smooth" }), 60); }
+    $$("[data-pgedit]", app).forEach((b) => b.addEventListener("click", () => { const [s, i] = pair(b.dataset.pgedit); pgEdit = { s, i }; again(); }));
+    $$("[data-pgadd]", app).forEach((b) => b.addEventListener("click", () => { pgEdit = { s: +b.dataset.pgadd, i: -1 }; again(); }));
+    $$("[data-pgcancel]", app).forEach((b) => b.addEventListener("click", () => { pgEdit = null; again(); }));
+    $$("[data-pgdel]", app).forEach((b) => b.addEventListener("click", () => { if (!confirm("刪除這個專案？")) return; const [s, i] = pair(b.dataset.pgdel), B = pgBoard(); if (B.sections[s]) B.sections[s].items.splice(i, 1); pgSave(B); pgEdit = null; again(); }));
+    $$("[data-pgform]", app).forEach((f) => { f.addEventListener("submit", (e) => { e.preventDefault(); const [s, i] = pair(f.dataset.pgform), B = pgBoard(), name = f.name.value.trim(); if (!name) return;
+      const it = { name, status: PG_LABEL[f.sec.value], rank: f.rank.value.trim(), pct: pgNormPct(f.pct.value), desc: f.desc.value.trim() };
+      if (i >= 0 && B.sections[s]) B.sections[s].items.splice(i, 1);   // 先拿掉舊的，更新過的一律跳到（新）區塊最上面
+      let dst = B.sections.find((x) => x.key === f.sec.value); if (!dst) { dst = { key: f.sec.value, title: PG_TITLE[f.sec.value], items: [] }; B.sections.push(dst); B.sections.sort((a, c) => PG_SECS.indexOf(a.key) - PG_SECS.indexOf(c.key)); }
+      dst.items.unshift(it); pgFresh = { s: B.sections.indexOf(dst), i: 0 };
+      pgSave(B); pgEdit = null; again(); }); });
+    const pf = $("[data-pgface]", app); if (pf) pf.addEventListener("click", () => { const r = window.__faceEnroll && window.__faceEnroll(); if (r && r.then) r.then(again); });
+    const cp = $("[data-pgcopy]", app); if (cp) cp.addEventListener("click", async () => { const txt = "progressBoard: " + JSON.stringify(pgBoard(), null, 2); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (_) {} document.body.removeChild(ta); } cp.textContent = ok ? "✓ 已複製，貼給 Claude 即可" : "複製失敗，請長按選取"; setTimeout(() => { cp.textContent = "📋 複製給 Claude"; }, 2500); });
+    const im = $("[data-pgimport]", app), box = $(".pg-imp", app); if (im && box) { im.addEventListener("click", () => { box.hidden = !box.hidden; if (!box.hidden) box.querySelector("textarea").focus(); });
+      box.querySelector("[data-pgimpgo]").addEventListener("click", () => { const t = box.querySelector("textarea").value, a0 = t.indexOf("{"), b0 = t.lastIndexOf("}"); let B = null; try { B = JSON.parse(t.slice(a0, b0 + 1)); } catch (_) {} if (!B || !Array.isArray(B.sections)) { alert("看不懂這段內容，請貼上「複製給 Claude」複製出來的整段文字"); return; } if (!confirm("用貼上的內容取代這台裝置目前的進度？")) return; pgSave(B); pgEdit = null; again(); }); }
+    const rs = $("[data-pgreset]", app); if (rs) rs.addEventListener("click", () => { if (!confirm("還原成網站上的版本？這台裝置上改的會消失。")) return; if (syncOn()) pgSave(JSON.parse(JSON.stringify(SITE.progressBoard || { sections: [] }))); else { try { localStorage.removeItem(PG_KEY); } catch (_) {} } pgEdit = null; again(); });
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && syncOn() && /^#\/(progress|office)/.test(location.hash) && !pgEdit) pgPull().then((ch) => { if (ch && !pgEdit) render(); }); });
+  setInterval(() => { if (!document.hidden && syncOn() && /^#\/(progress|office)/.test(location.hash) && !pgEdit) pgPull(true).then((ch) => { if (ch && !pgEdit) { const y = scrollY; render(); scrollTo(0, y); } }); }, 30000);
   const views = {
     home() {
       return `<section class="gallery" id="gallery" aria-label="藝廊：用左右鍵走路"></section>`;
+    },
+    progress() {   // 手機首頁：目前專案進度（預設資料在 data/projects.js 的 SITE.progressBoard；在這台裝置上改的存在 localStorage "dsb-progress"）
+      const B = pgBoard(), me = window.PERSONA === "david";
+      const rng = (s) => { const m = String(s || "").match(/(\d+)(?:\s*-\s*(\d+))?\s*%/); if (!m) return null; const a = +m[1], b = m[2] ? +m[2] : a; return [Math.min(a, b), Math.min(100, Math.max(a, b))]; };
+      const bar = (s) => { const r = rng(s); if (!r) return `<span class="pg-pct none">—</span>`; return `<div class="pg-bar${r[0] >= 100 ? " full" : ""}" role="img" aria-label="${esc(s)}"><i style="width:${r[0]}%"></i><b style="left:${r[0]}%;width:${r[1] - r[0]}%"></b></div><span class="pg-pct">${esc(s)}</span>`; };   // 深色 = 下限，淺色 = 區間（例如 60-70%）
+      const form = (x, si, ii) => `<li class="pg-item pg-editing"><form class="pg-form" data-pgform="${si}:${ii}" autocomplete="off">
+          <label>名稱<input name="name" value="${esc(x.name || "")}" placeholder="🚀 專案名稱" required></label>
+          <label>狀態<select name="sec">${PG_SECS.map((k, j) => `<option value="${k}" ${B.sections[si] && B.sections[si].key === k ? "selected" : ""}>${PG_LABEL[k]}</option>`).join("")}</select></label>
+          <div class="pg-2"><label>優先順序<input name="rank" value="${esc(x.rank || "")}" placeholder="1. Hot Hand"></label><label>進度<input name="pct" value="${esc(x.pct && x.pct !== "—" ? x.pct : "")}" placeholder="20-30%" inputmode="text"></label></div>
+          <label>說明 / 目前狀況<textarea name="desc" rows="3" placeholder="今天做了什麼、卡在哪、下一步">${esc(x.desc || "")}</textarea></label>
+          <div class="pg-act"><button type="submit" class="pg-save">儲存</button><button type="button" data-pgcancel>取消</button>${ii >= 0 ? `<button type="button" class="pg-del" data-pgdel="${si}:${ii}">刪除</button>` : ""}</div>
+        </form></li>`;
+      const item = (x, si, ii) => (pgEdit && pgEdit.s === si && pgEdit.i === ii) ? form(x, si, ii) : `<li class="pg-item${pgFresh && pgFresh.s === si && pgFresh.i === ii ? " pg-fresh" : ""}"><div class="pg-r1"><span class="pg-name">${esc(x.name)}</span><span class="pg-st">${esc(x.status || "")}</span>${me ? `<button type="button" class="pg-edit" data-pgedit="${si}:${ii}" aria-label="編輯 ${esc(x.name)}">✎</button>` : ""}</div>${x.rank ? `<span class="pg-rank">${esc(x.rank)}</span>` : ""}${x.desc ? `<p class="pg-desc">${esc(x.desc)}</p>` : ""}<div class="pg-prog">${bar(x.pct)}</div></li>`;
+      return `<section class="page progress-page">
+        <div class="pg-head"><p class="eyebrow">DAVID · NOW</p><h1>目前專案進度</h1>${B.updated ? `<span class="pg-upd">更新：${esc(B.updated)}${pgLocal() ? "（這台裝置的版本）" : ""}</span>` : ""}</div>
+        <nav class="pg-go" aria-label="前往">${PHONE ? "" : `<a href="#/office">🏢 辦公室</a>`}<a href="#/">🏛 3D 藝廊</a></nav>
+        ${me && syncCfg() ? (syncKey() ? `<p class="pg-sync"><span data-pgsync>${esc(pgSyncMsg || "☁️ 雲端同步中…")}</span><button type="button" data-pgsyncoff>關閉同步</button></p>` : `<form class="pg-synckey" data-pgsynckey><b>☁️ 開啟雲端同步</b><span>輸入同步金鑰（只要輸入一次），手機、Safari、電腦就會看到同一份進度。</span><div><input type="password" name="k" placeholder="同步金鑰" autocomplete="off" required><button type="submit">開啟</button></div></form>`) : ""}
+        ${me && window.FaceLogin && !window.FaceLogin.enrolled() ? `<button type="button" class="pg-faceset" data-pgface>👤 這支手機還沒設定人臉：點這裡用前鏡頭設定（之後打開 App 就刷臉）</button>` : ""}
+        ${(B.sections || []).map((s, si) => `<section class="pg-sec pg-${esc(s.key || "")}"><h2>${esc(s.title)}<small>${(s.items || []).length}</small>${me ? `<button type="button" class="pg-add" data-pgadd="${si}">＋ 新增</button>` : ""}</h2><ul>${(pgEdit && pgEdit.s === si && pgEdit.i === -1) ? form({}, si, -1) : ""}${(s.items || []).map((x, ii) => item(x, si, ii)).join("")}</ul></section>`).join("")}
+        ${me ? `<div class="pg-foot"><button type="button" data-pgcopy>📋 複製給 Claude</button><button type="button" data-pgimport>📥 貼上還原（從別台 / 舊 App 複製過來）</button><div class="pg-imp" hidden><textarea rows="5" placeholder="把「複製給 Claude」複製的內容貼在這裡" aria-label="貼上進度資料"></textarea><button type="button" data-pgimpgo>匯入</button></div>${pgLocal() ? `<button type="button" data-pgreset>還原網站版</button>` : ""}<p>在這裡改的只存在這台手機。想讓所有裝置都一樣，按「複製給 Claude」貼給我。</p></div>` : ""}
+      </section>`;
     },
 
 
@@ -238,9 +327,10 @@
             <p class="eyebrow">OFFICE</p>
             <h1>辦公室</h1>
             <p>這裡有全部專案的儀表板和 AI 總管，請輸入辦公室密碼。</p>
+            ${window.FaceLogin && window.FaceLogin.enrolled() ? `<button type="button" id="officeFace" class="og-face og-primary">👤 人臉進入</button><p class="og-or">人臉不行，再用密碼</p>` : ""}
             <input type="password" id="officePw" placeholder="辦公室密碼" autocomplete="off" aria-label="辦公室密碼">
             <button type="submit">進入辦公室</button>
-            ${window.FaceLogin && window.FaceLogin.enrolled() ? `<button type="button" id="officeFace" class="og-face">👤 人臉進入</button>` : window.PERSONA === "david" ? `<button type="button" id="officeFaceSet" class="og-face">👤 設定人臉解鎖（用電腦鏡頭）</button>` : ""}
+            ${window.FaceLogin && window.FaceLogin.enrolled() ? "" : window.PERSONA === "david" ? `<button type="button" id="officeFaceSet" class="og-face">👤 設定人臉解鎖（電腦或手機前鏡頭，每台裝置設一次）</button>` : ""}
             <p class="og-err" id="officeErr" role="alert"></p>
           </form>
         </section>`;
@@ -269,7 +359,7 @@
           ["David（ADMIN）", "本人", Y, Y, Y, Y, Y, "全部功能；辦公室需再輸入辦公室密碼"],
           ["ARIES（朋友）", "Aeris 玩家模式", Y, N, N, N, N, "粉色角色；可逛 3D 藝廊與家；不能進辦公室、用機器人 / AI 總管（辦公室密碼不對她開放）"],
           ["訪客・藝廊（guest-gallery）", "訪客", Y, N, N, N, N, "可以逛 3D 藝廊與各專案房間；沒有機器人 / AI 總管 / 專案進度 / 辦公室 / NEWS"],
-          ["訪客・房間（guest-house）", "林晏如等", N, N, N, N, N, "只能在 3D 二樓房間走動，屋外全黑；進不了辦公室、白板、NEWS"],
+          ["訪客・房間（guest-LYJ / guest-Albert / guest-林彥宏）", "林晏如、AlbertYao、林彥宏", N, N, N, N, N, "只能在 3D 二樓房間走動，屋外全黑；進不了辦公室、白板、NEWS"],
           ["房仲（AGENT）", "David（房仲）", N, N, N, N, N, "跟訪客同一個二樓空間；站在門口講解；穿紫色禮賓員制服"],
         ];
         return `<div class="sch-scroll"><table class="sch-t pm-t"><thead><tr><th>角色</th><th>對象</th><th>3D 藝廊</th><th>進度總覽 / 專案頁</th><th>辦公室儀表板</th><th>專案進度表</th><th>改資料 / AI 總管 / NEWS</th><th>說明</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="nm">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>`).join("")}</tbody></table></div><p class="sch-empty">密碼不顯示在這裡（網站只存雜湊）。機器人、AI 總管、專案進度（白板 / 時程 / 進度總覽）只有 admin（David）能用；訪客、房仲都只進得了 3D 二樓房間。</p>`;
@@ -318,6 +408,8 @@
           </div>
           ${window.VIEWER ? "" : `<div class="wb-page" data-wbpage="3" ${wbPage === 3 ? "" : "hidden"}>${permHtml()}</div>`}
         </div>`;
+      const tpiOn = !!tpi && !(window.TpiVault && window.TpiVault.has && window.TpiVault.locked);   // TPI 鎖著就整個不顯示（不要多一層密碼）
+      if (!tpiOn) officeTab = "gallery";
       const seg = cols.map((k) => `<i style="flex:${by(k).length};background:${S[k].color}" title="${esc(S[k].label)} ${by(k).length}"></i>`).join("");
       return `
         <section class="page office">
@@ -326,11 +418,11 @@
             <h1>OFFICE</h1>
             <p class="office-sub">TPI &amp; SIDE-BUSINESS</p>
           </div>
-          ${tpi ? `<div class="ot-switch" role="tablist" aria-label="辦公室類型">
+          ${tpiOn ? `<div class="ot-switch" role="tablist" aria-label="辦公室類型">
             <button type="button" role="tab" data-otb="tpi" class="${officeTab === "tpi" ? "on" : ""}">TPI<small>本業工作區</small></button>
             <button type="button" role="tab" data-otb="gallery" class="${officeTab === "gallery" ? "on" : ""}">Gallery<small>Side Business</small></button>
           </div>` : ""}
-          <div class="office-room" data-ot="gallery" ${tpi && officeTab === "tpi" ? "hidden" : ""}>
+          <div class="office-room" data-ot="gallery" ${tpiOn && officeTab === "tpi" ? "hidden" : ""}>
 
             <div class="monitor">
               <div class="bezel">
@@ -352,9 +444,10 @@
                 <svg class="plant" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 30C8 28 6 14 8 6c10 2 14 10 12 24zM20 30c12-2 14-16 12-24-10 2-14 10-12 24z" fill="#6be3a4"/><path d="M10 32h20l-3 16H13z" fill="#ff9b78"/></svg>
               </div>
             </div>
+            <section class="office-ai oa-inline" id="galleryAIBox" aria-label="Gallery AI 總管"><h2>🎅 AI 總管 · Gallery</h2><p class="oa-sub">Side Business 各專案的進度、Next Step，直接問或叫我更新（和右下角聖誕老人是同一個對話）。</p><div id="galleryAI"></div></section>
 
           </div>
-          ${tpi ? `<section class="tpi-zone" id="tpiZone" data-ot="tpi" ${officeTab === "tpi" ? "" : "hidden"} style="--c:${accent(P.indexOf(tpi))}">
+          ${tpiOn ? `<section class="tpi-zone" id="tpiZone" data-ot="tpi" ${officeTab === "tpi" ? "" : "hidden"} style="--c:${accent(P.indexOf(tpi))}">
             <div class="tz-head"><p class="eyebrow">TPI · 本業</p><h2>TPI 工作區</h2><span>獨立於 Side Business：專案進度 + 專屬 AI</span><a class="tz-aiso" href="https://wcsodw1.github.io/AISO_Platform/" target="_blank" rel="noopener" title="在新分頁開啟 AISO Platform">進入 AISO Platform ↗</a></div>
             <div class="tz-grid">
               <div class="tz-prog">
@@ -455,13 +548,15 @@
   function render() {
     let hash = window.GUESTLIKE || window.GALLERYGUEST || (window.PERSONA === "aeris" && /^#?\/?office/.test(location.hash)) ? "" : location.hash.replace(/^#\/?/, "");
     if (window.VIEWER && !/^(overview|office|p\/)/.test(hash)) { hash = "overview"; if (location.hash !== "#/overview") history.replaceState(null, "", "#/overview"); }   // 客人：沒有 3D 藝廊 / 最新動態，一律回進度總覽   // 訪客永遠只看得到 3D 房子
-    const [seg, arg] = hash.split("/");
+    let [seg, arg] = hash.split("/");
+    if (PHONE && window.PERSONA === "david" && seg === "office") seg = "progress";   // 手機：辦公室就是「目前專案進度」卡片頁（可直接編輯）
     if (window.Gallery) window.Gallery.unmount();
     if (window.Gallery3D) window.Gallery3D.unmount();
     clearInterval(clockTimer);
     let html, home = false;
     if (!seg) { html = views.home(); home = true; }
     else if (seg === "overview") { location.replace("#/office"); return; }   // 進度總覽已移除：舊連結導去辦公室
+    else if (seg === "progress" && window.PERSONA === "david") html = views.progress();   // 目前專案進度（手機一進去就是這頁）
     else if (seg === "updates") html = views.updates();
     else if (seg === "office") html = views.office();
     else if (seg === "p") html = views.project(decodeURIComponent(arg || ""));
@@ -482,6 +577,7 @@
       const jm = $("[data-jmount]", app), pi = P.findIndex((x) => x.id === arg);
       if (jm && pi >= 0) { jm.innerHTML = window.Journal.card(P[pi], pi, GH, { page: true }); window.Journal.bind(jm, P[pi], pi, GH, { rerender: () => { const y = scrollY; render(); scrollTo(0, y); } }); }
     }
+    if (seg === "progress") { if (window.PERSONA === "david") bindProgress(); else pgEdit = null; }
     if (seg === "updates") { const sw = (k) => { updTab = k; $$("[data-upb]", app).forEach((x) => x.classList.toggle("on", x.dataset.upb === k)); $$("[data-up]", app).forEach((x) => (x.hidden = x.dataset.up !== k)); };   // 動態也分藝廊 / TPI：滑過去就切換
       $$("[data-upb]", app).forEach((b) => { b.addEventListener("mouseenter", () => sw(b.dataset.upb)); b.addEventListener("click", () => sw(b.dataset.upb)); b.addEventListener("focus", () => sw(b.dataset.upb)); }); }
     if (window.VIEWER && seg === "p") $$("[data-jmount] form, [data-jmount] button:not([data-tab]), [data-jmount] textarea, [data-jmount] select, [data-jmount] input", app).forEach((e) => { if (!e.closest(".sch-scroll")) e.hidden = true; });   // 客人唯讀：專案頁的編輯控制全部藏起來（資料層本來就擋寫入）
@@ -489,9 +585,9 @@
       const f = $("#officeGate", app), pw = $("#officePw", app); setTimeout(() => pw && pw.focus(), 50);
       { const fs = $("#officeFaceSet", app); if (fs) fs.addEventListener("click", () => window.__faceEnroll && window.__faceEnroll()); }
       { const fb = $("#officeFace", app), F = window.FaceLogin;
-        const faceOffice = async () => { const c = await F.scan(); if (!c) return; if (!c.op && !c.office) { $("#officeErr", app).textContent = "這個人臉登錄沒有辦公室權限：請先用辦公室密碼進入，再到「其他 → 人臉登錄」重新登錄"; return; }
-          if (c.office || await sha256(c.op) === OFFICE_HASH) { if (c.op) window.FaceLogin.upgrade({ office: true }); try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} if (c.tp && window.TpiVault) await window.TpiVault.unlock(c.tp, c.tk); if (window.Store) window.Store.init(P); render(); } else $("#officeErr", app).textContent = "辦公室密碼已變更，請重新登錄人臉"; };
-        if (fb && F) { fb.addEventListener("click", faceOffice); if (F.hasOffice() && !window.__officeFaceTried) { window.__officeFaceTried = true; setTimeout(faceOffice, 300); } } }
+        const faceOffice = async () => { const c = await F.scan(); if (!c) return;   // 人臉登錄只有登入後的 David 做得到：人臉通過 = 站台與辦公室一起通過
+          { if (c.op) window.FaceLogin.upgrade({ office: true }); try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} if (c.tp && window.TpiVault) await window.TpiVault.unlock(c.tp, c.tk); if (window.Store) window.Store.init(P); render(); } };
+        if (fb && F) { fb.addEventListener("click", faceOffice); if (F.enrolled() && !window.__officeFaceTried) { window.__officeFaceTried = true; setTimeout(faceOffice, 300); } } }
       if (f) f.addEventListener("submit", async (e) => {
         e.preventDefault(); const v = pw.value.trim(); if (!v) return;
         if (await sha256(v) === OFFICE_HASH) { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} render(); }
@@ -511,14 +607,15 @@
       }));
       if (window.Schedule) window.Schedule.bindOffice($(".office-sched", app), P);
       // 上方 Gallery / TPI：滑鼠移過去就切換（也可以點）
-      { const sw = (k) => { officeTab = k; $$("[data-otb]", app).forEach((x) => x.classList.toggle("on", x.dataset.otb === k)); $$("[data-ot]", app).forEach((x) => (x.hidden = x.dataset.ot !== k)); };
+      { window.__officeTab = officeTab; const sw = (k) => { officeTab = k; window.__officeTab = k; $$("[data-otb]", app).forEach((x) => x.classList.toggle("on", x.dataset.otb === k)); $$("[data-ot]", app).forEach((x) => (x.hidden = x.dataset.ot !== k)); };
         $$("[data-otb]", app).forEach((b) => { b.addEventListener("mouseenter", () => sw(b.dataset.otb)); b.addEventListener("click", () => sw(b.dataset.otb)); b.addEventListener("focus", () => sw(b.dataset.otb)); }); }
       { const tz = $(".tz-grid", app), V = window.TpiVault;   // TPI 內容加密：沒解鎖就只顯示輸入密碼的表單
         if (tz && V && V.has && V.locked) { tz.innerHTML = `<form class="tz-lock" autocomplete="off"><h3>🔒 TPI 內容已加密</h3><p>請輸入 TPI 密碼與金鑰（只記在這個分頁，關掉就失效）。</p><input type="password" name="pw" placeholder="TPI 密碼" autocomplete="off"><input type="password" name="key" placeholder="金鑰" autocomplete="off"><button type="submit">解鎖</button><span class="tz-err" hidden>密碼或金鑰不對</span></form>`;
           const f = tz.querySelector("form"); f.addEventListener("submit", async (e) => { e.preventDefault(); const ok = await V.unlock(f.pw.value, f.key.value); if (ok) { if (window.Store) window.Store.init(P); buildMega(); render(); } else f.querySelector(".tz-err").hidden = false; }); } }
       { const tp = P.find((x) => x.id === "tpi"), pm = $("[data-tpi-plan]", app); const LK = window.TpiVault && window.TpiVault.has && window.TpiVault.locked;    // TPI 獨立區：專案進度表（可編輯）+ 專屬 AI
         if (!LK && tp && pm && window.Schedule) { const again = () => { const y = scrollY; render(); scrollTo(0, y); }; window.Schedule.bind(pm, tp, again); }
-        const ai = $("#tpiAI", app); if (!LK && tp && ai && window.AIChat) { try { window.AIChat.mount(ai, tp); } catch (e) { ai.textContent = "AI 載入失敗"; } } }
+        const ai = $("#tpiAI", app); if (!LK && tp && ai && window.AIChat) { try { window.AIChat.mount(ai, tp); } catch (e) { ai.textContent = "AI 載入失敗"; } }
+        const ga = $("#galleryAI", app); if (ga && window.AIChat) { try { (window.AIChat.mountConv || window.AIChat.mount)(ga, { id: "__office", name: "Gallery", office: true, projects: P.filter((x) => x.id !== "tpi" && x.category !== "Work") }); } catch (e) { ga.textContent = "AI 載入失敗"; } } }   // Gallery AI：和右下角 AI 總管的 Gallery 分頁共用同一組對話
       // 滑鼠移到專案那一列 → 浮出該專案自己的進度表（辦公室儀表板與 AI 總管視窗共用同一個浮窗）
       if (window.Schedule && window.Schedule.attachTip) window.Schedule.attachTip(app, ".kb-row[data-pid]", (row) => P.find((x) => x.id === row.dataset.pid), (p) => accent(P.indexOf(p)));
       // AI 總管不再嵌在辦公室頁下方（David 2026-11-15：辦公室只留更新區）；要聊天點 NEWS 下的聖誕老人或 3D 辦公室的機器人
@@ -549,13 +646,31 @@
     if (window.GUESTLIKE || window.GALLERYGUEST) [...nav.querySelectorAll(".nav-links > *")].forEach((el) => { if (!el.contains($("#lockBtn"))) el.hidden = true; });   // 訪客：選單只留「鎖定」
     { const dv = window.PERSONA === "david"; const fe = $("#faceEnroll"), fn = $("#faceNav"); if (fe) fe.hidden = !dv; if (fn) fn.hidden = !dv;
       let seen = false; try { seen = localStorage.getItem("dsb-face-nudge") === "1"; } catch (_) {}
-      if (dv && window.FaceLogin && !window.FaceLogin.enrolled() && !seen && !$("#faceNudge")) { const n = document.createElement("div"); n.id = "faceNudge"; n.innerHTML = `<b>👤 要用電腦鏡頭設定人臉解鎖嗎？</b><span>以後開網站、辦公室和 TPI 都不用輸入密碼。</span><div><button type="button" data-y>設定</button><button type="button" data-n>不用了</button></div>`; document.body.appendChild(n); n.querySelector("[data-y]").onclick = () => { n.remove(); window.__faceEnroll && window.__faceEnroll(); }; n.querySelector("[data-n]").onclick = () => { try { localStorage.setItem("dsb-face-nudge", "1"); } catch (_) {} n.remove(); }; } }
+      if (dv && window.FaceLogin && !window.FaceLogin.enrolled() && (!seen || PHONE) && !$("#faceNudge")) { const n = document.createElement("div"); n.id = "faceNudge"; n.innerHTML = `${PHONE ? "<b>👤 要用手機前鏡頭設定人臉解鎖嗎？</b><span>以後一打開 App 就刷臉直接進辦公室，不用密碼。</span>" : "<b>👤 要用電腦鏡頭設定人臉解鎖嗎？</b><span>以後開網站、辦公室和 TPI 都不用輸入密碼。</span>"}<div><button type="button" data-y>設定</button><button type="button" data-n>不用了</button></div>`; document.body.appendChild(n); n.querySelector("[data-y]").onclick = () => { n.remove(); window.__faceEnroll && window.__faceEnroll(); }; n.querySelector("[data-n]").onclick = () => { if (!PHONE) { try { localStorage.setItem("dsb-face-nudge", "1"); } catch (_) {} } n.remove(); }; } }
+    if (PHONE && window.PERSONA === "david") { openOffice(); if (!location.hash.replace(/^#\/?/, "")) history.replaceState(null, "", "#/progress"); }   // 手機：一層登入（不再問辦公室密碼），一進去先看專案進度
     if (window.Store) window.Store.init(P);
     buildMega();
     if (window.News && !window.GUESTLIKE && !window.GALLERYGUEST) window.News.mount(P, {});
     render();
     if (window.TpiVault) window.TpiVault.ready.then((ok) => { if (ok) { if (window.Store) window.Store.init(P); buildMega(); render(); } });
   }
+  // ---- 登入頁身分：Admin（原本的夜空＋人臉解鎖）／ Guest（室內設計淺色底「House 中山區龍江路」，只輸入密碼）----
+  // 兩個選項二選一；密碼才決定真正進去的身分，這裡只決定登入頁長相與有沒有人臉。訪客連結 ?g=house 會直接選 Guest。
+  const MODE_KEY = "dsb-gate-mode";
+  const gateModeNow = () => (document.body.classList.contains("gate-house") ? "guest" : "admin");
+  const gateMode = (m, store) => {
+    const g = m === "guest";
+    document.body.classList.toggle("gate-house", g);
+    const h = $("#gate h1"); if (h) { if (!h.dataset.orig) h.dataset.orig = h.textContent; h.textContent = g ? "House 中山區龍江路" : h.dataset.orig; }
+    $$('#gate input[name="gmode"]').forEach((r) => { r.checked = r.value === m; });
+    if (store) { try { localStorage.setItem(MODE_KEY, m); } catch (_) {} }
+  };
+  $$('#gate input[name="gmode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) gateMode(r.value, true); }));
+  { let q = ""; try { q = new URLSearchParams(location.search).get("g") || ""; localStorage.removeItem("dsb-gate-skin"); } catch (_) {}
+    let m = "admin";
+    if (q === "house") m = "guest";
+    else if (!(window.FaceLogin && window.FaceLogin.enrolled())) { try { if (localStorage.getItem(MODE_KEY) === "guest") m = "guest"; } catch (_) {} }   // 設過人臉的是 David 自己的裝置：預設 Admin，才會一打開就刷臉
+    gateMode(m, q === "house"); }
   function lock() {
     document.title = SITE.name || "David's Side Business";
     try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); sessionStorage.removeItem(OFFICE_KEY); sessionStorage.removeItem("dsb-tpi"); } catch (_) {}
@@ -576,8 +691,9 @@
       window.PERSONA = hv === PASS_HASH ? "david" : ha === GALLERY_HASH ? "gallery" : ha === AGENT_HASH ? "agent" : (ha === GUEST_HASH || GUEST_ALT.includes(ha)) ? "guest" : "aeris";
       window.GUESTLIKE = window.PERSONA === "guest" || window.PERSONA === "agent";
       if (window.PERSONA === "gallery") setGallery();
-      if (window.PERSONA === "guest") window.GUEST_NAME = ha === LYJ_HASH ? "林晏如" : "訪客"; else if (window.PERSONA === "agent") window.GUEST_NAME = "David（房仲）";
+      if (window.PERSONA === "guest") { window.GUEST_NAME = ha === LYJ_HASH ? "林晏如" : ha === ALBERT_HASH ? "AlbertYao" : ha === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = ha === ALBERT_HASH ? "albert" : ha === LYH_HASH ? "lyh" : "guest"; } else if (window.PERSONA === "agent") window.GUEST_NAME = "David（房仲）";
       try { ($("#remember").checked ? localStorage : sessionStorage).setItem(KEY, window.PERSONA === "aeris" ? AERIS_HASH : window.GUESTLIKE || window.GALLERYGUEST ? ha : PASS_HASH); } catch (_) {}
+      if (window.GUESTLIKE) gateMode("guest", true); else if (window.PERSONA === "david") gateMode("admin", true);   // 訪客登入 → 這台之後的登入頁預設 Guest；David 登入 → 換回 Admin
       { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } }
       enter();
     } else {
@@ -601,17 +717,22 @@
   window.addEventListener("ai:applied", () => { if (document.body.classList.contains("locked") || window.Gallery3D && window.Gallery3D.active) return; const y = scrollY; render(); requestAnimationFrame(() => scrollTo(0, y)); });
 
   /* ---------- 人臉解鎖（方便功能；詳見 js/face.js）---------- */
-  const faceEnter = () => { window.PERSONA = "david"; window.GUESTLIKE = false; try { sessionStorage.setItem(KEY, PASS_HASH); } catch (_) {} { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } } enter(); };
+  const faceEnter = () => { window.PERSONA = "david"; window.GUESTLIKE = false; gateMode("admin", true); try { sessionStorage.setItem(KEY, PASS_HASH); } catch (_) {} { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } } enter(); };
   const faceGo = async () => { const F = window.FaceLogin; if (!F || !F.enrolled()) return; const c = await F.scan(); if (!c) return; if (c.tp && window.TpiVault) await window.TpiVault.unlock(c.tp, c.tk);
-    if (c.pw) { const siteOk = await sha256(String(c.pw).trim()) === PASS_HASH; if (!siteOk) { $("#gateError").textContent = "網站密碼已變更，請用密碼進入後重新登錄人臉"; return; } const offOk = !!c.op && await sha256(c.op) === OFFICE_HASH; F.upgrade({ site: true, office: offOk }); if (offOk) { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} } faceEnter(); return; }   // 舊版登錄：驗證後改存旗標、刪掉明碼
-    if (c.office) { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} }
+    if (c.pw) { const siteOk = await sha256(String(c.pw).trim()) === PASS_HASH; if (!siteOk) { $("#gateError").textContent = "網站密碼已變更，請用密碼進入後重新登錄人臉"; return; } const offOk = !!c.op && await sha256(c.op) === OFFICE_HASH; F.upgrade({ site: true, office: true }); { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} } faceEnter(); return; }   // 舊版登錄：驗證後改存旗標、刪掉明碼
+    try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {}   // 一次刷臉通過兩層：網站 + 辦公室
     faceEnter(); };
   { const F = window.FaceLogin, row = $("#gateForm");
-    if (F && row && !$("#faceBtn")) { const b = document.createElement("button"); b.type = "button"; b.id = "faceBtn"; b.className = "face-btn"; b.textContent = "👤 人臉解鎖"; b.hidden = !F.enrolled(); row.after(b); b.addEventListener("click", faceGo); } }
-  const faceEnroll = () => { if (window.PERSONA !== "david" || !window.FaceLogin) return; return window.FaceLogin.enroll({ office: officeOpen(), verify: async (tp, tk) => { if (tp || tk) { if (!(window.TpiVault && await window.TpiVault.unlock(tp, tk))) return "TPI 密碼或金鑰不對"; } return ""; } }).then(() => { const b = $("#faceBtn"); if (b) b.hidden = !window.FaceLogin.enrolled(); const n = $("#faceNudge"); if (n) n.remove(); }); };
+    if (F && row && !$("#faceBtn")) {   // 人臉優先：按鈕放在密碼框上面；還沒登錄的裝置顯示怎麼設定
+      const b = document.createElement("button"); b.type = "button"; b.id = "faceBtn"; b.className = "face-btn face-first"; b.textContent = "👤 人臉解鎖"; b.addEventListener("click", faceGo);
+      const hint = document.createElement("p"); hint.id = "faceHint"; hint.className = "face-hint";
+      const sync = () => { const on = F.enrolled(); b.hidden = !on; hint.textContent = on ? "人臉不行，再用密碼" : PHONE ? "第一次先用密碼進入，登入後用手機前鏡頭設定人臉，之後一打開就刷臉進辦公室" : "第一次先用密碼進入，登入後設定人臉，之後這台裝置就用鏡頭解鎖（手機、電腦各設一次）"; };
+      if (PHONE) { const gs = $(".gate-sub"); if (gs) gs.textContent = "人臉辨識直接進辦公室，也可以輸入密碼"; }
+      sync(); window.__faceSync = sync; const anchor = row.querySelector(".gate-field") || row.firstChild; row.insertBefore(b, anchor); row.insertBefore(hint, anchor); } }
+  const faceEnroll = () => { if (window.PERSONA !== "david" || !window.FaceLogin) return; return window.FaceLogin.enroll({ office: officeOpen(), verify: async (tp, tk) => { if (tp || tk) { if (!(window.TpiVault && await window.TpiVault.unlock(tp, tk))) return "TPI 密碼或金鑰不對"; } return ""; } }).then(() => { if (window.__faceSync) window.__faceSync(); const n = $("#faceNudge"); if (n) n.remove(); }); };
   window.__faceEnroll = faceEnroll;
   ["#faceEnroll", "#faceNav"].forEach((q) => { const el = $(q); if (el) el.addEventListener("click", faceEnroll); });
   let ok = false;
-  try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = k === PASS_HASH || k === AERIS_HASH || k === GUEST_HASH || k === LYJ_HASH || k === HOUSE_HASH || k === AGENT_HASH || k === GALLERY_HASH; if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || k === HOUSE_HASH) { window.PERSONA = "guest"; window.GUESTLIKE = true; window.GUEST_NAME = k === LYJ_HASH ? "林晏如" : "訪客"; } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
-  if (ok) enter(); else { setTimeout(() => $("#pw").focus(), 50); let sw2 = false; try { sw2 = sessionStorage.getItem(SW_KEY) === "1"; } catch (_) {} if (!sw2 && window.FaceLogin && window.FaceLogin.enrolled()) faceGo(); }
+  try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = k === PASS_HASH || k === AERIS_HASH || k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH || k === AGENT_HASH || k === GALLERY_HASH; if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH) { window.PERSONA = "guest"; window.GUESTLIKE = true; window.GUEST_NAME = k === LYJ_HASH ? "林晏如" : k === ALBERT_HASH ? "AlbertYao" : k === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = k === ALBERT_HASH ? "albert" : k === LYH_HASH ? "lyh" : "guest"; } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
+  if (ok) enter(); else { setTimeout(() => $("#pw").focus(), 50); let sw2 = false; try { sw2 = sessionStorage.getItem(SW_KEY) === "1"; } catch (_) {} if (!sw2 && window.FaceLogin && window.FaceLogin.enrolled() && gateModeNow() === "admin") faceGo(); }
 })();
