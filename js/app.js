@@ -654,17 +654,23 @@
     render();
     if (window.TpiVault) window.TpiVault.ready.then((ok) => { if (ok) { if (window.Store) window.Store.init(P); buildMega(); render(); } });
   }
-  // ---- 訪客（來看房的人）的登入頁：室內設計淺色底，標題只寫「House 中山區龍江路」----
-  // 登入前分不出是誰，所以用兩種方式判斷：訪客專用連結 ?g=house，或這台裝置上次是訪客登入（localStorage）；David / Aeris 登入後會清掉
-  const SKIN_KEY = "dsb-gate-skin";
-  const gateSkin = (on) => {
-    document.body.classList.toggle("gate-house", !!on);
-    const h = $("#gate h1"); if (!h) return;
-    if (!h.dataset.orig) h.dataset.orig = h.textContent;
-    h.textContent = on ? "House 中山區龍江路" : h.dataset.orig;
+  // ---- 登入頁身分：Admin（原本的夜空＋人臉解鎖）／ Guest（室內設計淺色底「House 中山區龍江路」，只輸入密碼）----
+  // 兩個選項二選一；密碼才決定真正進去的身分，這裡只決定登入頁長相與有沒有人臉。訪客連結 ?g=house 會直接選 Guest。
+  const MODE_KEY = "dsb-gate-mode";
+  const gateModeNow = () => (document.body.classList.contains("gate-house") ? "guest" : "admin");
+  const gateMode = (m, store) => {
+    const g = m === "guest";
+    document.body.classList.toggle("gate-house", g);
+    const h = $("#gate h1"); if (h) { if (!h.dataset.orig) h.dataset.orig = h.textContent; h.textContent = g ? "House 中山區龍江路" : h.dataset.orig; }
+    $$('#gate input[name="gmode"]').forEach((r) => { r.checked = r.value === m; });
+    if (store) { try { localStorage.setItem(MODE_KEY, m); } catch (_) {} }
   };
-  const gateSkinSet = (on) => { try { if (on) localStorage.setItem(SKIN_KEY, "house"); else localStorage.removeItem(SKIN_KEY); } catch (_) {} gateSkin(on); };
-  gateSkin((() => { let q = ""; try { q = new URLSearchParams(location.search).get("g") || ""; } catch (_) {} if (q === "house") { gateSkinSet(true); return true; } try { return localStorage.getItem(SKIN_KEY) === "house"; } catch (_) { return false; } })());
+  $$('#gate input[name="gmode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) gateMode(r.value, true); }));
+  { let q = ""; try { q = new URLSearchParams(location.search).get("g") || ""; localStorage.removeItem("dsb-gate-skin"); } catch (_) {}
+    let m = "admin";
+    if (q === "house") m = "guest";
+    else if (!(window.FaceLogin && window.FaceLogin.enrolled())) { try { if (localStorage.getItem(MODE_KEY) === "guest") m = "guest"; } catch (_) {} }   // 設過人臉的是 David 自己的裝置：預設 Admin，才會一打開就刷臉
+    gateMode(m, q === "house"); }
   function lock() {
     document.title = SITE.name || "David's Side Business";
     try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); sessionStorage.removeItem(OFFICE_KEY); sessionStorage.removeItem("dsb-tpi"); } catch (_) {}
@@ -687,7 +693,7 @@
       if (window.PERSONA === "gallery") setGallery();
       if (window.PERSONA === "guest") { window.GUEST_NAME = ha === LYJ_HASH ? "林晏如" : ha === ALBERT_HASH ? "AlbertYao" : ha === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = ha === ALBERT_HASH ? "albert" : ha === LYH_HASH ? "lyh" : "guest"; } else if (window.PERSONA === "agent") window.GUEST_NAME = "David（房仲）";
       try { ($("#remember").checked ? localStorage : sessionStorage).setItem(KEY, window.PERSONA === "aeris" ? AERIS_HASH : window.GUESTLIKE || window.GALLERYGUEST ? ha : PASS_HASH); } catch (_) {}
-      gateSkinSet(window.GUESTLIKE);   // 訪客登入 → 之後這台的登入頁都是「House 中山區龍江路」；其他人登入就換回原本的
+      if (window.GUESTLIKE) gateMode("guest", true); else if (window.PERSONA === "david") gateMode("admin", true);   // 訪客登入 → 這台之後的登入頁預設 Guest；David 登入 → 換回 Admin
       { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } }
       enter();
     } else {
@@ -711,7 +717,7 @@
   window.addEventListener("ai:applied", () => { if (document.body.classList.contains("locked") || window.Gallery3D && window.Gallery3D.active) return; const y = scrollY; render(); requestAnimationFrame(() => scrollTo(0, y)); });
 
   /* ---------- 人臉解鎖（方便功能；詳見 js/face.js）---------- */
-  const faceEnter = () => { window.PERSONA = "david"; window.GUESTLIKE = false; gateSkinSet(false); try { sessionStorage.setItem(KEY, PASS_HASH); } catch (_) {} { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } } enter(); };
+  const faceEnter = () => { window.PERSONA = "david"; window.GUESTLIKE = false; gateMode("admin", true); try { sessionStorage.setItem(KEY, PASS_HASH); } catch (_) {} { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } } enter(); };
   const faceGo = async () => { const F = window.FaceLogin; if (!F || !F.enrolled()) return; const c = await F.scan(); if (!c) return; if (c.tp && window.TpiVault) await window.TpiVault.unlock(c.tp, c.tk);
     if (c.pw) { const siteOk = await sha256(String(c.pw).trim()) === PASS_HASH; if (!siteOk) { $("#gateError").textContent = "網站密碼已變更，請用密碼進入後重新登錄人臉"; return; } const offOk = !!c.op && await sha256(c.op) === OFFICE_HASH; F.upgrade({ site: true, office: true }); { try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {} } faceEnter(); return; }   // 舊版登錄：驗證後改存旗標、刪掉明碼
     try { sessionStorage.setItem(OFFICE_KEY, OFFICE_HASH); } catch (_) {}   // 一次刷臉通過兩層：網站 + 辦公室
@@ -728,5 +734,5 @@
   ["#faceEnroll", "#faceNav"].forEach((q) => { const el = $(q); if (el) el.addEventListener("click", faceEnroll); });
   let ok = false;
   try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = k === PASS_HASH || k === AERIS_HASH || k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH || k === AGENT_HASH || k === GALLERY_HASH; if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH) { window.PERSONA = "guest"; window.GUESTLIKE = true; window.GUEST_NAME = k === LYJ_HASH ? "林晏如" : k === ALBERT_HASH ? "AlbertYao" : k === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = k === ALBERT_HASH ? "albert" : k === LYH_HASH ? "lyh" : "guest"; } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
-  if (ok) enter(); else { setTimeout(() => $("#pw").focus(), 50); let sw2 = false; try { sw2 = sessionStorage.getItem(SW_KEY) === "1"; } catch (_) {} if (!sw2 && window.FaceLogin && window.FaceLogin.enrolled()) faceGo(); }
+  if (ok) enter(); else { setTimeout(() => $("#pw").focus(), 50); let sw2 = false; try { sw2 = sessionStorage.getItem(SW_KEY) === "1"; } catch (_) {} if (!sw2 && window.FaceLogin && window.FaceLogin.enrolled() && gateModeNow() === "admin") faceGo(); }
 })();
