@@ -15,6 +15,8 @@
   const PAIR = { david: "aeris", aeris: "david", guest: "agent", agent: "guest" };   // 兩組：David ⇄ ARIES、房仲 David ⇄ 訪客（同一個二樓空間）
   const AGENT_SPOT = { x: 10.7, z: -0.55, y: 3.3, f: Math.PI };   // 房仲平常站的位置：二樓大門口（南牆最右邊那扇門內側），面向客廳
   const GREETING = "歡迎參觀！<br>這間是 <b>寬敞主臥房 · 大客廳 · 衛浴</b><br>適合喜歡舒服大空間，又可區分客廳及私人空間的房客 🙂";   // 房客進房間時 David 的開場介紹
+  const GREETING_EN = "Welcome!<br>This place has a <b>spacious master bedroom · large living room · bathroom</b><br>Perfect if you love plenty of room and want your living area separate from your private space 🙂";   // 中英雙語的訪客（window.GUEST_BI，例：Hammond）會多看到這段英文
+  const BI = () => !!window.GUEST_BI;
   const TOUR = [   // 訪客走到哪，房仲就介紹哪一區（房仲不在線時由「站在門口的 David」講解）
     [(x, z) => x > 5.4 && x < 6.3 && z < -6.5, "這裡是<b>淋浴間</b>：蓮蓬頭在這，走進去浴簾會自動拉上、開始出水，再走出來就停。"],
     [(x, z) => x > 2.8 && x < 6.3 && z < -5.6, "這是主臥室的<b>套房浴室</b>：馬桶、洗手台加圓鏡，窗邊是淋浴間，浴室門會自動開關。"],
@@ -45,10 +47,10 @@
     const tagTex = (txt, fill, stroke, ink) => {
       const c = document.createElement("canvas"); c.width = 256; c.height = 80; const g = c.getContext("2d");
       g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(28, 10, 200, 60, 30) : g.rect(28, 10, 200, 60); g.fill();
-      g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); g.fillStyle = ink; g.font = "700 34px 'Noto Sans TC', -apple-system, sans-serif"; g.textAlign = "center"; g.fillText(txt, 128, 52);
+      g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); g.fillStyle = ink; let fs = 34; g.font = `700 ${fs}px 'Noto Sans TC', -apple-system, sans-serif`; while (fs > 20 && g.measureText(txt).width > 184) { fs -= 2; g.font = `700 ${fs}px 'Noto Sans TC', -apple-system, sans-serif`; } g.textAlign = "center"; g.fillText(txt, 128, 40 + fs * 0.35);   // 字太長（雙語）就縮小字級塞進名牌
       return new THREE.CanvasTexture(c);
     };
-    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: other === "aeris" ? tagTex(NAME.aeris, "rgba(255,240,250,.92)", "#e58fb0", "#b0466e") : tagTex(NAME[other] || NAME.david, "rgba(20,17,43,.88)", "#ffe9b8", "#ffe9b8"), transparent: true, depthTest: false }));
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: other === "aeris" ? tagTex(NAME.aeris, "rgba(255,240,250,.92)", "#e58fb0", "#b0466e") : tagTex(other === "agent" && BI() ? "David 房仲 Agent" : NAME[other] || NAME.david, "rgba(20,17,43,.88)", "#ffe9b8", "#ffe9b8"), transparent: true, depthTest: false }));
     tag.renderOrder = 11; scene.add(tag);
     const zc = document.createElement("canvas"); zc.width = 128; zc.height = 128; const zg = zc.getContext("2d");
     zg.fillStyle = "#fff"; zg.strokeStyle = "#3a3358"; zg.lineWidth = 6; zg.font = "800 70px sans-serif"; zg.textAlign = "center"; zg.strokeText("Z", 48, 80); zg.fillText("Z", 48, 80); zg.font = "800 46px sans-serif"; zg.strokeText("z", 92, 56); zg.fillText("z", 92, 56);
@@ -57,9 +59,10 @@
     // 左上角狀態小膠囊
     const pill = document.createElement("div");
     pill.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;padding:6px 14px;border-radius:999px;background:rgba(20,17,43,.78);color:#fff;font:600 12px -apple-system,'Noto Sans TC',sans-serif;pointer-events:none;letter-spacing:.04em;opacity:.0;transition:opacity .4s";
+    if (BI()) Object.assign(pill.style, { whiteSpace: "pre-line", textAlign: "center", borderRadius: "14px", lineHeight: "1.45" });   // 雙語：中文一行、英文一行
     document.body.appendChild(pill);
     let pillBase = "", dbg = "";
-    const paint = () => { const t = pillBase ? pillBase + (dbg ? "  ·  " + dbg : "") : ""; pill.textContent = t; pill.style.opacity = t ? "1" : "0"; };
+    const paint = () => { const t = pillBase ? pillBase + (dbg && !BI() ? "  ·  " + dbg : "") : ""; pill.textContent = t; pill.style.opacity = t ? "1" : "0"; };   // 雙語訪客不顯示連線除錯字（只有中文）
     const setPill = (txt) => { pillBase = txt; paint(); };
     const setDbg = (d) => { dbg = d; if (pillBase) paint(); };
 
@@ -68,14 +71,14 @@
     let sendT = 0, vis = 0;
 
     // 連線管理：可能同時有好幾條連線（重連時），全部都收、全部都送，避免「A 以為連上、B 以為沒連上」的平行宇宙
-    const offTxt = () => (isGuestPair ? (other === "agent" ? "房仲 David 在門口，走近聽他介紹" : "訪客還沒進來") : `${NAME[other].replace(" ✿", "")} 睡覺中 💤`);
+    const offTxt = () => (isGuestPair ? (other === "agent" ? "房仲 David 在門口，走近聽他介紹" + (BI() ? "\nAgent David is at the door — walk over" : "") : "訪客還沒進來") : `${NAME[other].replace(" ✿", "")} 睡覺中 💤`);
     const say = document.createElement("div"); say.className = "agent-say"; document.body.appendChild(say); Pz.say = say;
     const conns = new Set(); Pz.conns = conns;
     const anyOpen = () => [...conns].some((c) => c.open);
     const drop = () => { rm.on = false; Pz.remote = null; conns.forEach((c) => { try { c.close(); } catch (_) {} }); conns.clear(); setPill(offTxt()); Pz.status = "對方離線"; };
     const adopt = (c) => {
       conns.add(c); c.__t = performance.now();
-      c.on("open", () => { Pz.status = "對方在線"; setPill(`${NAME[other].replace(" ✿", "")} 在線上`); setTimeout(() => setPill(""), 3500); });
+      c.on("open", () => { Pz.status = "對方在線"; setPill(`${NAME[other].replace(" ✿", "")} 在線上${BI() ? "\nonline" : ""}`); setTimeout(() => setPill(""), 3500); });
       c.on("data", (d) => { if (d && d.kind === "proj") { try { window.Store && window.Store.applyRemote(d); } catch (_) {} return; } if (d && typeof d.x === "number") { if (!rm.on) { rm.x = d.x; rm.z = d.z; } Object.assign(rm, d, { t: performance.now(), on: true }); Pz.remote = { x: +d.x.toFixed(1), z: +d.z.toFixed(1) }; } });
       const gone = () => { conns.delete(c); setTimeout(() => { if (Pz && rm.on && !anyOpen()) drop(); }, 4000); };   // 4 秒內沒有任何連線恢復，才當作下線
       c.on("close", gone); c.on("error", gone);
@@ -103,7 +106,7 @@
       });
       peer.on("connection", (c) => { setDbg("收到對方連入…"); adopt(c); });
       peer.on("error", (e) => {
-        if (e.type === "unavailable-id") { Pz.status = "此身分已在別處登入"; setPill("此身分已在別的視窗登入，這裡只能單機走走"); }
+        if (e.type === "unavailable-id") { Pz.status = "此身分已在別處登入"; setPill("此身分已在別的視窗登入，這裡只能單機走走" + (BI() ? "\nOpen in another window — solo mode here" : "")); }
         else if (e.type === "peer-unavailable") { setDbg("同步服務上找不到對方"); }
         else setDbg("服務錯誤：" + e.type);
       });
@@ -136,7 +139,7 @@
           tag.visible = true; tag.position.set(AGENT_SPOT.x, AGENT_SPOT.y + 2.0, AGENT_SPOT.z);
           // 房客走近 David 才講話（約 4 公尺內）；走遠（超過 5 公尺）就收回
           const dist = Math.hypot(m.x - AGENT_SPOT.x, m.z - AGENT_SPOT.z); Pz.talking = Pz.talking ? dist < 5.2 : dist < 4.2;
-          if (say.__t !== GREETING) { say.__t = GREETING; say.innerHTML = `<b>David（房仲）</b>${GREETING}`; }
+          const gk = BI() ? "bi" : "zh"; if (say.__t !== gk) { say.__t = gk; say.innerHTML = BI() ? `<b>David（房仲 · Agent）</b>${GREETING}<span class="bi-en">${GREETING_EN}</span>` : `<b>David（房仲）</b>${GREETING}`; }
           say.hidden = false; say.classList.toggle("show", Pz.talking);
         } else { av.root.visible = false; tag.visible = false; say.classList.remove("show"); }
       } else {

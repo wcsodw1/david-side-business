@@ -1745,6 +1745,12 @@ body.gate-house .gate-field button { background: #17324f; color: #fff; }
 body.gate-house .remember { color: #4a4d54; }
 body.gate-house .gate-error { color: #b3261e; }
 body.gate-house #faceBtn, body.gate-house .face-hint { display: none; }   /* Guest 沒有人臉解鎖，只輸入密碼 */
+/* 中英雙語：House 登入頁一律有英文；登入後只有雙語訪客（window.GUEST_BI，例：Hammond）會多一行英文 */
+body.gate-house .gate h1 .gate-en { display: block; margin-top: 8px; font-size: 13px; font-weight: 500; letter-spacing: .04em; color: #5b6470; }
+.bi-en { display: block; margin-top: 4px; font-size: .86em; font-weight: 400; opacity: .82; }
+.bi-en-i { font-size: .8em; font-weight: 500; opacity: .78; }
+.g-start:has(.bi-en) { border-radius: 18px; text-align: center; }
+.agent-say .bi-en { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,233,184,.22); font-size: .8em; line-height: 1.55; }
 
 /* ---------- 登入頁：Admin / Guest 勾選 ---------- */
 .gate-mode { display: flex; width: max-content; margin: 0 auto 22px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line); }
