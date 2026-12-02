@@ -18,8 +18,8 @@
     guest: { blazer: 0x5a4636, shirt: 0x5a4636, pants: 0x34415a, shoe: 0xf2f2f2, skin: 0xf1d2ba, hair: 0x1a1210 },
     albert: { blazer: 0x1d1d22, shirt: 0x1d1d22, pants: 0x0f1013, shoe: 0x1a1a1c, skin: 0xd3a584, hair: 0x151210 },   // 訪客 AlbertYao（來看房的男生）：參考照片 —— 黑色立領長袖襯衫、深色長褲、黑短髮、笑容
     lyh: { blazer: 0x15161a, shirt: 0xf3f1ec, pants: 0x08090b, shoe: 0xf4f4f4, skin: 0xe4c2a4, hair: 0x121010 },   // 訪客 林彥宏：參考照片 —— 黑色飛行外套、白襯衫、黑長褲、白球鞋、黑短髮往上抓
-    hammond: { blazer: 0x26344f, shirt: 0x26344f, pants: 0xb9ad94, shoe: 0xf2f2f2, skin: 0xdcb08e, hair: 0x14110f },   // 訪客 Hammond（還沒有照片，先用通用外型）：深藍針織上衣、卡其長褲、白球鞋、黑短髮
-    hgf: { blazer: 0xe8dcc8, shirt: 0xe8dcc8, pants: 0x5d7ea6, shoe: 0xf4f4f4, skin: 0xf1d3bd, hair: 0x3a2418 },   // Hammond 的女友（跟著 Hammond 走的同行者；還沒有照片）：米白針織上衣、淺藍牛仔褲、白球鞋、咖啡色長髮
+    hammond: { blazer: 0xcfc6b4, shirt: 0xcfc6b4, pants: 0x3a3a3e, shoe: 0xf2f2f2, skin: 0xe8c3a8, hair: 0x7a5a3c },   // 訪客 Hammond：參考合照 —— 米色針織拉鍊 polo、深灰長褲、白球鞋、淺棕捲髮、小鬍子
+    hgf: { blazer: 0xf1ead9, shirt: 0xf1ead9, pants: 0x5d7ea6, shoe: 0xf4f4f4, skin: 0xf1d3bd, hair: 0xa07d57 },   // Hammond 的女友：參考合照 —— 米白無袖感上衣、金色墜子項鍊、淺藍牛仔褲、白球鞋、淺棕長直髮、黑框大眼鏡
     agent: { blazer: 0x4b2a5e, shirt: 0xf4efe6, pants: 0x3f2350, shoe: 0x1a1216, skin: 0xe0ac8a, hair: 0x14100e },   // 房仲 David：布達佩斯大飯店禮賓員（紫色禮服）
     aeris: { blazer: 0xeab9c6, shirt: 0xeab9c6, pants: 0xeab9c6, shoe: 0xf2f2f2, skin: 0xf0cbb0, hair: 0x1c1210 },
   };
@@ -64,23 +64,23 @@
       mouth: { w: 0.2, up: 0.038, lo: 0.062, sad: -0.014 },
       nose: { w: 0.1, tipY: -0.2, shade: 0.18 }, stubble: 0, freckles: 0, blush: 0.05,
     },
-    hammond: {   // 訪客 Hammond（男生，通用長相，等照片再調）：方一點的臉、黑短髮、濃眉、淡淡微笑
-      skin: "#dcb08e", skinShade: "#b4866a", hair: "#14110f", hairHi: "#463d36", lip: "#bf8576", iris: "#26180f", crop: true, cropFront: 58,
-      W: 0.099, H: 0.123, D: 0.106, taper: 0.1, sq: 0.2, long: 0.05, chin: 0.009, brow: 0.0068, browY: 0.235, socket: 0.004, eyeX: 0.385, eyeY: 0.05,
-      noseH: 0.0135, noseW: 0.95, cheek: 0.004, lip3d: 0.006, mouthY: -0.5,
-      eye: { hw: 0.18, hh: 0.054, iris: 0.06, tilt: 0.0, crease: 0.6, lash: 0.3, liner: 0.8 },
-      brows: { y: 0.21, inner: 0.14, outer: 0.63, thick: 0.06, arch: 0.004, slope: -0.006, color: "#14110f", n: 520 },
-      mouth: { w: 0.22, up: 0.04, lo: 0.066, sad: -0.02 },
-      nose: { w: 0.12, tipY: -0.2, shade: 0.18 }, stubble: 0.1, freckles: 0, blush: 0.05,
+    hammond: {   // 訪客 Hammond：參考合照 —— 淺棕捲髮蓬鬆、灰藍綠眼、濃眉、小鬍子＋淡淡鬍渣、嘴角微笑
+      skin: "#e8c3a8", skinShade: "#c09378", hair: "#7a5a3c", hairHi: "#b8925f", lip: "#c58b7a", iris: "#6f8f93", crop: true, cropFront: 56, quiff: true, moustache: 1,
+      W: 0.095, H: 0.126, D: 0.104, taper: 0.14, sq: 0.2, long: 0.05, chin: 0.01, brow: 0.0068, browY: 0.235, socket: 0.0035, eyeX: 0.385, eyeY: 0.05,
+      noseH: 0.014, noseW: 0.9, cheek: 0.004, lip3d: 0.0058, mouthY: -0.52,
+      eye: { hw: 0.18, hh: 0.056, iris: 0.062, tilt: 0.004, crease: 0.9, lash: 0.22, liner: 0.6 },
+      brows: { y: 0.205, inner: 0.13, outer: 0.62, thick: 0.064, arch: 0.004, slope: -0.003, color: "#4a3626", n: 520 },
+      mouth: { w: 0.22, up: 0.036, lo: 0.06, sad: -0.02 },
+      nose: { w: 0.105, tipY: -0.2, shade: 0.18 }, stubble: 0.1, freckles: 0, blush: 0.08,
     },
-    hgf: {   // Hammond 的女友（女生，通用長相，等照片再調）：鵝蛋臉、雙眼皮、咖啡色長髮、粉色唇
-      skin: "#f1d3bd", skinShade: "#d8ae96", hair: "#3a2418", hairHi: "#7a5640", lip: "#d27f78", iris: "#2a1a12",
+    hgf: {   // Hammond 的女友：參考合照 —— 淺棕長直髮、藍眼、黑框八角大眼鏡、雀斑、開心大笑（露牙）
+      skin: "#f1d3bd", skinShade: "#d8ae96", hair: "#a07d57", hairHi: "#d1ad7c", lip: "#cf7f76", iris: "#6f93b0",
       W: 0.092, H: 0.118, D: 0.1, taper: 0.18, sq: 0, long: 0.035, chin: 0.005, brow: 0.0025, browY: 0.285, socket: 0.0025, eyeX: 0.375, eyeY: 0.04,
-      noseH: 0.0085, noseW: 0.74, cheek: 0.006, lip3d: 0.0064, mouthY: -0.5,
-      eye: { hw: 0.172, hh: 0.07, iris: 0.075, tilt: 0.012, crease: 0.8, lash: 0.85, liner: 0.5 },
-      brows: { y: 0.215, inner: 0.19, outer: 0.58, thick: 0.024, arch: 0.01, slope: 0.0, color: "#3a2418", n: 170 },
-      mouth: { w: 0.16, up: 0.036, lo: 0.074, sad: -0.01 },
-      nose: { w: 0.09, tipY: -0.19, shade: 0.12 }, stubble: 0, freckles: 0, blush: 0.22,
+      noseH: 0.0085, noseW: 0.74, cheek: 0.007, lip3d: 0.0064, mouthY: -0.5,
+      eye: { hw: 0.172, hh: 0.07, iris: 0.078, tilt: 0.012, crease: 0.8, lash: 0.7, liner: 0.4 },
+      brows: { y: 0.215, inner: 0.19, outer: 0.58, thick: 0.03, arch: 0.01, slope: 0.0, color: "#8a6a48", n: 200 },
+      mouth: { w: 0.28, up: 0.04, lo: 0.074, sad: -0.08, open: 0.2 },
+      nose: { w: 0.09, tipY: -0.19, shade: 0.12 }, stubble: 0, freckles: 140, blush: 0.22,
     },
     aeris: {
       skin: "#f6dac8", skinShade: "#e0b4a0", hair: "#1c1210", hairHi: "#52403a", lip: "#dc8478", iris: "#24150e",
@@ -185,6 +185,8 @@
       g.fillStyle = `rgba(${150 + Math.floor(srand() * 20)},${85 + Math.floor(srand() * 15)},50,${srnd(0.22, 0.6)})`; g.beginPath(); g.ellipse(X(px), Y(py), R(srnd(0.004, 0.011)), R(srnd(0.004, 0.009)), srand() * 3, 0, 7); g.fill();
     }
     if (s.stubble) for (let i = 0; i < 9000; i++) { const px = srnd(-0.8, 0.8), py = srnd(-1, -0.3); const inMouth = Math.abs(px) < m.w + 0.05 && Math.abs(py - my) < 0.1; if (inMouth) continue; const wgt = sm(-0.3, -0.85, py) * (Math.abs(px) < 0.75 ? 1 : 0.3) + gs(py - (my + 0.12), 0.08) * gs(px, 0.4) * 0.8; if (srand() > wgt) continue; g.fillStyle = `rgba(40,30,28,${s.stubble * srnd(0.4, 1)})`; g.fillRect(X(px), Y(py), 2, 2); }
+
+    if (s.moustache) for (let i = 0; i < 2600; i++) { const px = srnd(-0.34, 0.34), py = my + 0.09 + srnd(-0.07, 0.05); if (srand() > gs(px, 0.22) * gs(py - (my + 0.1), 0.07)) continue; g.fillStyle = `rgba(92,66,42,${srnd(0.35, 0.85)})`; g.fillRect(X(px), Y(py), 2, 2); }   // 小鬍子（上唇上方一撮淺棕）
 
     // 眼睛
     const E = s.eye;
@@ -427,7 +429,7 @@
     const silver = new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.25, metalness: 0.9 });
     if (who === "guest") for (const sx of [-1, 1]) { const gold = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.25, metalness: 0.9 }); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0017, 8, 24), gold); ring.position.set(sx * (s.W + 0.003), 0.055, -0.004); ring.rotation.y = PI / 2; head.add(ring); }   // 小金圈耳環
     if (who === "aeris" || who === "hgf") for (const sx of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0016, 8, 28), silver); ring.position.set(sx * (s.W + 0.004), 0.028, -0.004); ring.rotation.y = PI / 2; head.add(ring); }   // 小耳環
-    if (who === "david") {   // 黑框眼鏡
+    if (who === "david" || who === "hgf") {   // 黑框眼鏡（hgf 的是大一點的八角框）
       const rr = (w, h, r) => { const sh = new THREE.Shape(), x = -w / 2, y = -h / 2; sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h); sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); return sh; };
       const outer = rr(0.052, 0.036, 0.0135); outer.holes.push(rr(0.0455, 0.0295, 0.0105));
       const fg = new THREE.ExtrudeGeometry(outer, { depth: 0.0045, bevelEnabled: false }), frameM = new THREE.MeshStandardMaterial({ color: 0x0c0c0f, roughness: 0.3, metalness: 0.2 });
@@ -445,7 +447,7 @@
     if (who === "aeris" && av.torso) for (const [rad, y, tilt] of [[0.064, 0.6, 0.22], [0.05, 0.575, 0.5]]) { const ch = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.0016, 6, 48), silver); ch.position.set(0, y, 0.01); ch.rotation.x = PI / 2 + tilt; av.torso.add(ch); }   // 細銀項鍊（兩條）
     // 亞麻睡衣：David 橄欖綠、ARIES 粉色；長袖、翻領、木釦、寬褲
     try {
-      const base = who === "david" ? "#5f6a3c" : who === "guest" ? "#53402f" : who === "albert" ? "#1d1d22" : who === "lyh" ? "#15161a" : who === "hammond" ? "#26344f" : who === "hgf" ? "#e8dcc8" : "#eab9c6", trimC = who === "david" ? 0x5a6537 : 0xf8ecd8, baseC = AG ? "#4b2a5e" : base, GU = who === "guest" || who === "albert" || who === "lyh" || who === "hammond" || who === "hgf";
+      const base = who === "david" ? "#5f6a3c" : who === "guest" ? "#53402f" : who === "albert" ? "#1d1d22" : who === "lyh" ? "#15161a" : who === "hammond" ? "#cfc6b4" : who === "hgf" ? "#f1ead9" : "#eab9c6", trimC = who === "david" ? 0x5a6537 : 0xf8ecd8, baseC = AG ? "#4b2a5e" : base, GU = who === "guest" || who === "albert" || who === "lyh" || who === "hammond" || who === "hgf";
       const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128; const g = cv.getContext("2d");
       g.fillStyle = AG ? "#4b2a5e" : base; g.fillRect(0, 0, 128, 128);
       for (let k = 0; k < 900; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.10)" : "rgba(0,0,0,.09)"; if (k % 2) g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 10, 1); else g.fillRect(Math.random() * 128, Math.random() * 128, 1, 1 + Math.random() * 10); }   // 亞麻織紋
@@ -480,6 +482,14 @@
       // 袖口翻摺
       for (const arm of [av.armL, av.armR]) { const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.045, 18), clothMat); cuff.position.set(0, -0.285, 0); arm.el.add(cuff); }
     } catch (e) { console.warn("睡衣失敗", e); }
+    if (who === "hammond" && av.torso) {   // 米色針織 polo：小翻領 + 前胸拉鍊（銀色拉環）
+      const cm = new THREE.MeshStandardMaterial({ color: 0xc4baa6, roughness: 1, side: THREE.DoubleSide }); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.036, 24, 1, true), cm); col.position.set(0, 0.625, 0.004); av.torso.add(col);
+      const zp = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.2, 0.005), new THREE.MeshStandardMaterial({ color: 0x8d8576, roughness: 0.6, metalness: 0.4 })); zp.position.set(0, 0.5, 0.144); av.torso.add(zp);
+      const pull = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.002, 8, 18), new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.25, metalness: 0.9 })); pull.position.set(0, 0.395, 0.148); av.torso.add(pull); }
+    if (who === "hgf" && av.torso) {   // 金色細項鍊 + 小圓墜子
+      const gold = new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: 0.25, metalness: 0.9 });
+      const ch = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.0016, 6, 48), gold); ch.position.set(0, 0.6, 0.01); ch.rotation.x = PI / 2 + 0.3; av.torso.add(ch);
+      const pd = new THREE.Mesh(new THREE.TorusGeometry(0.008, 0.0022, 8, 20), gold); pd.position.set(0, 0.545, 0.075); av.torso.add(pd); }
     if (who === "albert" && av.torso) { const cm = new THREE.MeshStandardMaterial({ color: 0x0c0c0f, roughness: 1 }); const col = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.034, 24, 1, true), cm); col.material.side = THREE.DoubleSide; col.position.set(0, 0.625, 0.004); av.torso.add(col);
       const pk = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.3, 0.006), new THREE.MeshStandardMaterial({ color: 0x050507, roughness: 0.9 })); pk.position.set(0, 0.46, 0.142); av.torso.add(pk);   // 前襟門襟（照片裡襯衫中間一排釦子）
       for (let i = 0; i < 4; i++) { const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 12), new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.4, metalness: 0.3 })); bt.rotation.x = PI / 2; bt.position.set(0, 0.57 - i * 0.075, 0.146); av.torso.add(bt); } }   // 立領（黑色襯衫的小立領）+ 門襟 + 釦子
