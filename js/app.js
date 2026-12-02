@@ -56,9 +56,9 @@
     window.GUEST_NAME = h === LYJ_HASH ? "林晏如" : h === ALBERT_HASH ? "AlbertYao" : h === LYH_HASH ? "林彥宏" : h === HAMMOND_HASH ? "Hammond" : "訪客";
     window.GUEST_AVATAR = h === ALBERT_HASH ? "albert" : h === LYH_HASH ? "lyh" : h === HAMMOND_HASH ? "hammond" : "guest";
     window.GUEST_COMPANION = h === HAMMOND_HASH ? "hgf" : ""; window.GUEST_WITH = h === HAMMOND_HASH ? "女友" : "";
-    // 中英雙語（外國房客）：歡迎詞、房仲介紹、按鈕與提示都加英文（gallery3d.js / presence.js 看 window.GUEST_BI）
+    // 中英雙語（外國房客）：英文為主、中文為輔（小字）—— 歡迎詞、房仲介紹、按鈕與提示（gallery3d.js / presence.js 看 window.GUEST_BI）
     window.GUEST_BI = h === HAMMOND_HASH; window.GUEST_WITH_EN = h === HAMMOND_HASH ? "girlfriend" : "";
-    for (const [id, en] of [["switchBtn", "Switch"], ["lockBtn", "Lock"]]) { const b = document.getElementById(id); if (!b) continue; if (!b.dataset.orig) b.dataset.orig = b.textContent; b.textContent = window.GUEST_BI ? b.dataset.orig + " " + en : b.dataset.orig; }
+    for (const [id, en] of [["switchBtn", "Switch"], ["lockBtn", "Lock"]]) { const b = document.getElementById(id); if (!b) continue; if (!b.dataset.orig) b.dataset.orig = b.textContent; if (window.GUEST_BI) b.innerHTML = `${en} <small class="bi-sub-i">${b.dataset.orig}</small>`; else b.textContent = b.dataset.orig; }
   };
   const AGENT_HASH = "3cce5ca57826b4509c7d1ffea69aaa803428a73c7838065a249c9c44f3d0e89e";   // 房仲 David 的密碼 guest-agent（只存雜湊）：跟訪客同一個二樓空間；沒人登入時，房仲 David 站在門口講解
   const VIEWER_HASH = "";   // （唯讀客人模式已停用：david-guest 改為一般訪客，專案進度 / AI / 機器人只有 admin 能用）   // 客人（唯讀）密碼 david-guest（不分大小寫，只存雜湊）：只能看辦公室儀表板 / 專案進度表 / 進度總覽 / 專案頁，不能改任何資料、沒有 AI 總管 / NEWS / 3D 藝廊
@@ -673,8 +673,8 @@
     document.body.classList.toggle("gate-house", g);
     const h = $("#gate h1"); if (h) { if (!h.dataset.orig) h.dataset.orig = h.textContent; if (g) h.innerHTML = 'House 中山區龍江路<small class="gate-en">Longjiang Rd. · Zhongshan District, Taipei</small>'; else h.textContent = h.dataset.orig; }
     // Guest（House）登入頁中英雙語（2026-12-02：外國房客 Hammond 也看得懂）；Admin 維持原樣
-    const pw = $("#pw"); if (pw) pw.placeholder = g ? "密碼 Password" : "Password";
-    const rt = $("#gate .remember"), tn = rt && [...rt.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) { if (!rt.dataset.orig) rt.dataset.orig = tn.textContent; tn.textContent = g ? " 在這台裝置上記住我 · Remember me" : rt.dataset.orig; }
+    const pw = $("#pw"); if (pw) pw.placeholder = g ? "Password 密碼" : "Password";
+    const rt = $("#gate .remember"), tn = rt && [...rt.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (tn) { if (!rt.dataset.orig) rt.dataset.orig = tn.textContent; tn.textContent = g ? " Remember me · 在這台裝置上記住我" : rt.dataset.orig; }
     $$('#gate input[name="gmode"]').forEach((r) => { r.checked = r.value === m; });
     if (store) { try { localStorage.setItem(MODE_KEY, m); } catch (_) {} }
   };
@@ -711,7 +711,7 @@
       { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } }
       enter();
     } else {
-      $("#gateError").textContent = gateModeNow() === "guest" ? "密碼不正確，請再試一次 · Incorrect password, please try again" : "密碼不正確，請再試一次";
+      $("#gateError").textContent = gateModeNow() === "guest" ? "Incorrect password, please try again · 密碼不正確，請再試一次" : "密碼不正確，請再試一次";
       const c = $(".gate-card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
       $("#pw").select();
     }
@@ -723,7 +723,7 @@
   $("#switchBtn").addEventListener("click", () => {
     try { sessionStorage.setItem(SW_KEY, "1"); } catch (_) {}
     lock();
-    $("#gateError").textContent = gateModeNow() === "guest" ? "請輸入要切換的帳號密碼 · Enter the password of the account to switch to" : "請輸入要切換的帳號密碼";
+    $("#gateError").textContent = gateModeNow() === "guest" ? "Enter the password of the account to switch to · 請輸入要切換的帳號密碼" : "請輸入要切換的帳號密碼";
   });
   $("#lockBtn").addEventListener("click", () => lock());
   window.addEventListener("hashchange", () => { if (!document.body.classList.contains("locked")) render(); });

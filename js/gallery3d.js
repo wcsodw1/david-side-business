@@ -9,6 +9,8 @@
   "use strict";
   const api = (window.Gallery3D = { active: false, lastId: null, mount, unmount, supported, closeOverlay: () => !!(S && S.closeBoard && S.closeBoard()), exitRoom: () => !!(S && S.exitRoom && S.exitRoom()) });
   let S = null;
+  // 中英雙語訪客（window.GUEST_BI，例：Hammond）：英文為主（前面、正常字），中文為輔（後面、小字）；其他人只看到中文
+  const bi = (zh, en, inline) => (!window.GUEST_BI ? zh : inline ? `${en} <small class="bi-sub-i">${zh}</small>` : `${en}<span class="bi-sub">${zh}</span>`);
 
   /* ---------- 版面常數（單位：公尺） ---------- */
   const ENTRY = 26;                                     // 美術館門面的位置（x）；之前是戶外：家 + 花園
@@ -376,16 +378,16 @@
         <div class="g-info" id="gInfo" hidden></div>
         <button class="g-prompt" id="gPrompt" type="button" hidden></button>
         <div class="g-map" id="gMap" aria-label="快速跳轉"><button type="button" class="office" data-s="0" title="辦公室" aria-label="辦公室"></button>${P.map((p, i) => `<button type="button" data-s="${i + 1}" title="${H.esc(p.name)}" aria-label="${H.esc(p.name)}"></button>`).join("")}</div>
-        <p class="g-keys">按住左鍵：往指標方向走　單擊：走過去　右鍵拖曳：轉視角　<kbd>WASD</kbd> 走路　<kbd>Space</kbd> 跳　雙擊方向鍵：跑　<kbd>Enter</kbd> 互動　<kbd>Esc</kbd> 退出${window.GUEST_BI ? '<span class="bi-en">Hold left button: walk toward pointer　Click: walk there　Right-drag: turn view　<kbd>WASD</kbd> walk　<kbd>Space</kbd> jump　Double-tap arrow: run　<kbd>Enter</kbd> interact　<kbd>Esc</kbd> exit</span>' : ""}</p>
+        <p class="g-keys">${bi('按住左鍵：往指標方向走　單擊：走過去　右鍵拖曳：轉視角　<kbd>WASD</kbd> 走路　<kbd>Space</kbd> 跳　雙擊方向鍵：跑　<kbd>Enter</kbd> 互動　<kbd>Esc</kbd> 退出', 'Hold left button: walk toward pointer　Click: walk there　Right-drag: turn view　<kbd>WASD</kbd> walk　<kbd>Space</kbd> jump　Double-tap arrow: run　<kbd>Enter</kbd> interact　<kbd>Esc</kbd> exit')}</p>
       </div>
       <div class="g-camctl">
         <button type="button" id="gRotL" aria-label="向左轉視角 / 第一人稱向左轉頭">⟲</button>
         <button type="button" id="gRotR" aria-label="向右轉視角">⟳</button>
-        <button type="button" id="gAuto" aria-pressed="false">360° 環繞${window.GUEST_BI ? ' <small class="bi-en-i">Orbit</small>' : ""}</button>
+        <button type="button" id="gAuto" aria-pressed="false">${window.GUEST_BI ? '360° Orbit <small class="bi-sub-i">環繞</small>' : "360° 環繞"}</button>
         <button type="button" class="g-jump" id="gJump" aria-label="跳">⤒</button>
-        <button type="button" id="gFpv" aria-pressed="false">第一人稱${window.GUEST_BI ? ' <small class="bi-en-i">1st person</small>' : ""}</button>
-        <button type="button" id="gPar" aria-pressed="false" title="平行視角（正射投影感：遠近一樣大，像建築圖）">平行視角${window.GUEST_BI ? ' <small class="bi-en-i">Flat view</small>' : ""}</button>
-        <button type="button" id="gReset">重置視角${window.GUEST_BI ? ' <small class="bi-en-i">Reset</small>' : ""}</button>
+        <button type="button" id="gFpv" aria-pressed="false">${bi("第一人稱", "1st person", 1)}</button>
+        <button type="button" id="gPar" aria-pressed="false" title="平行視角（正射投影感：遠近一樣大，像建築圖）">${bi("平行視角", "Flat view", 1)}</button>
+        <button type="button" id="gReset">${bi("重置視角", "Reset", 1)}</button>
       </div>
       <div class="g-board-ov" id="gBoardOv" hidden></div>
       <div class="g-dpad" id="gDpad"><button data-d="u" aria-label="往前">▲</button><button data-d="l" aria-label="往左">◀</button><button data-d="d" aria-label="往後">▼</button><button data-d="r" aria-label="往右">▶</button></div>`;
@@ -1850,7 +1852,7 @@
 
 
     if (AGENT) root.insertAdjacentHTML("beforeend", '<div class="g-start">你是 <b>David（房仲）</b>：平常站在門口介紹這個房間；訪客進來時你們在同一個空間。</div>');
-    else if (GUEST) root.insertAdjacentHTML("beforeend", '<div class="g-start">歡迎，<b>' + (window.GUEST_NAME || "訪客") + '</b>' + (window.GUEST_WITH ? " 和" + window.GUEST_WITH : "") + '！你可以在二樓的客廳、主臥室與浴室走動參觀。' + (window.GUEST_BI ? '<span class="bi-en">Welcome, <b>' + (window.GUEST_NAME || "guest") + '</b>' + (window.GUEST_WITH_EN ? " &amp; " + window.GUEST_WITH_EN : "") + '! Feel free to walk around the living room, master bedroom and bathroom upstairs.</span>' : "") + '</div>');
+    else if (GUEST) root.insertAdjacentHTML("beforeend", '<div class="g-start">' + bi('歡迎，<b>' + (window.GUEST_NAME || "訪客") + '</b>' + (window.GUEST_WITH ? " 和" + window.GUEST_WITH : "") + '！你可以在二樓的客廳、主臥室與浴室走動參觀。', 'Welcome, <b>' + (window.GUEST_NAME || "guest") + '</b>' + (window.GUEST_WITH_EN ? " &amp; " + window.GUEST_WITH_EN : "") + '! Feel free to walk around the living room, master bedroom and bathroom upstairs.') + '</div>');
     else if (GG) root.insertAdjacentHTML("beforeend", '<div class="g-start">歡迎來到 <b>David\'s Gallery</b>！用 WASD 或點地面走路，逛逛各專案的房間。</div>');
     else if (spawn < 0) root.insertAdjacentHTML("beforeend", '<div class="g-start">你在自己的家裡。往東走出家門，沿著小徑走到<b>美術館入口</b>，再走進去。</div>');
     const prompt = root.querySelector("#gPrompt"), dots = [...root.querySelectorAll("#gMap button")], ov = root.querySelector("#gBoardOv");
@@ -2285,8 +2287,8 @@
       if (pk !== promptKey) {
         promptKey = pk; nearIdx = inside >= 0 || ia ? -1 : nn; dots.forEach((d, i) => d.classList.toggle("on", i === nn));
         lastInfoS = (inside < 0 && sitting < 0 && cn < 0 && !ia && nn > 0) ? nn : 0; renderInfo(lastInfoS);
-        if (sitting >= 0) { prompt.innerHTML = "<kbd>Enter</kbd> 起身　或按任意方向鍵" + (window.GUEST_BI ? '<span class="bi-en">Stand up — or press any arrow key</span>' : ""); prompt.hidden = false; }
-        else if (cn >= 0) { prompt.innerHTML = (chairSpots[cn].sofa ? "<kbd>Enter</kbd> 坐在毛毛蟲沙發上" : "<kbd>Enter</kbd> 坐下休息") + (window.GUEST_BI ? '<span class="bi-en">' + (chairSpots[cn].sofa ? "Sit on the caterpillar sofa" : "Sit down and relax") + "</span>" : ""); prompt.hidden = false; }
+        if (sitting >= 0) { prompt.innerHTML = "<kbd>Enter</kbd> " + bi("起身　或按任意方向鍵", "Stand up — or press any arrow key"); prompt.hidden = false; }
+        else if (cn >= 0) { prompt.innerHTML = "<kbd>Enter</kbd> " + (chairSpots[cn].sofa ? bi("坐在毛毛蟲沙發上", "Sit on the caterpillar sofa") : bi("坐下休息", "Sit down and relax")); prompt.hidden = false; }
         else if (ia) { prompt.innerHTML = ia.html; prompt.hidden = false; if (ia.auto && !wake && ov.hidden && !document.body.classList.contains("news-open") && !document.body.classList.contains("locked")) { try { ia.fn(); } catch (_) {} } }
         else if (nn >= 0) {
           prompt.innerHTML = inside >= 0
