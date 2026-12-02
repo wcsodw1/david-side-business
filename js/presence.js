@@ -61,9 +61,11 @@
     pill.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;padding:6px 14px;border-radius:999px;background:rgba(20,17,43,.78);color:#fff;font:600 12px -apple-system,'Noto Sans TC',sans-serif;pointer-events:none;letter-spacing:.04em;opacity:.0;transition:opacity .4s";
     if (BI()) Object.assign(pill.style, { whiteSpace: "pre-line", textAlign: "center", borderRadius: "14px", lineHeight: "1.45" });   // 雙語：中文一行、英文一行
     document.body.appendChild(pill);
-    let pillBase = "", dbg = "";
-    const paint = () => { const t = pillBase ? pillBase + (dbg && !BI() ? "  ·  " + dbg : "") : ""; const i = BI() ? t.indexOf("\n") : -1; if (i < 0) pill.textContent = t; else { pill.textContent = t.slice(0, i); const z = document.createElement("span"); z.style.cssText = "display:block;font-size:.88em;font-weight:500;opacity:.72"; z.textContent = t.slice(i + 1); pill.appendChild(z); } pill.style.opacity = t ? "1" : "0"; };   // 雙語訪客：第一行英文、第二行中文小字；不顯示連線除錯字（只有中文）
-    const setPill = (txt) => { pillBase = txt; paint(); };
+    let pillBase = "", dbg = "", pillHideAt = 0;
+    const narrow = () => { try { return matchMedia("(max-width: 600px)").matches; } catch (_) { return false; } };   // 手機：上方空間被導覽列佔滿，提示 6 秒後自己淡出，不一直壓著右上角按鈕
+    if (narrow()) Object.assign(pill.style, { maxWidth: "calc(100vw - 24px)", boxSizing: "border-box", fontSize: "11px" });
+    const paint = () => { const t = pillBase ? pillBase + (dbg && !BI() ? "  ·  " + dbg : "") : ""; const i = BI() ? t.indexOf("\n") : -1; if (i < 0) pill.textContent = t; else { pill.textContent = t.slice(0, i); const z = document.createElement("span"); z.style.cssText = "display:block;font-size:.88em;font-weight:500;opacity:.72"; z.textContent = t.slice(i + 1); pill.appendChild(z); } pill.style.opacity = t && !(narrow() && performance.now() > pillHideAt) ? "1" : "0"; };   // 雙語訪客：第一行英文、第二行中文小字；不顯示連線除錯字（只有中文）
+    const setPill = (txt) => { if (txt !== pillBase) { pillHideAt = performance.now() + 6000; setTimeout(() => { if (Pz && Pz.pill === pill) paint(); }, 6100); } pillBase = txt; paint(); };
     const setDbg = (d) => { dbg = d; if (pillBase) paint(); };
 
     Pz = { peer: null, conns: null, status: "連線中", remote: null, timers: [], av, W, tag, zzz, pill, hooks, ctx };
@@ -73,6 +75,7 @@
     // 連線管理：可能同時有好幾條連線（重連時），全部都收、全部都送，避免「A 以為連上、B 以為沒連上」的平行宇宙
     const offTxt = () => (isGuestPair ? (other === "agent" ? (BI() ? "Agent David is at the door — walk over\n" : "") + "房仲 David 在門口，走近聽他介紹" : "訪客還沒進來") : `${NAME[other].replace(" ✿", "")} 睡覺中 💤`);
     const say = document.createElement("div"); say.className = "agent-say"; document.body.appendChild(say); Pz.say = say;
+    say.addEventListener("click", () => { if (!Pz) return; Pz.firstGreet = false; Pz.hush = true; Pz.talking = false; say.classList.remove("show"); });   // 點一下泡泡就關掉（離開 David 2 公尺後才會再被叫出來）
     const conns = new Set(); Pz.conns = conns;
     const anyOpen = () => [...conns].some((c) => c.open);
     const drop = () => { rm.on = false; Pz.remote = null; conns.forEach((c) => { try { c.close(); } catch (_) {} }); conns.clear(); setPill(offTxt()); Pz.status = "對方離線"; };
@@ -142,7 +145,8 @@
           const dist = Math.hypot(m.x - AGENT_SPOT.x, m.z - AGENT_SPOT.z);
           if (Pz.firstGreet) { if (!Pz.start) Pz.start = { x: m.x, z: m.z }; if (Math.hypot(m.x - Pz.start.x, m.z - Pz.start.z) > 1 || performance.now() > Pz.greetUntil) Pz.firstGreet = false; }
           Pz.talking = Pz.firstGreet || (Pz.talking && !Pz.wasFirst ? dist < 2.0 : dist < 1.3); Pz.wasFirst = Pz.firstGreet;
-          const gk = BI() ? "bi" : "zh"; if (say.__t !== gk) { say.__t = gk; say.innerHTML = BI() ? `<b>Agent David（房仲）</b>${GREETING_EN}<span class="bi-sub">${GREETING}</span>` : `<b>David（房仲）</b>${GREETING}`; }   // 雙語：英文為主、中文小字在下
+          if (Pz.hush) { if (dist > 2.0) Pz.hush = false; Pz.talking = false; }   // 點掉之後：走開再回來才會再顯示
+          const gk = BI() ? "bi" : "zh"; if (say.__t !== gk) { say.__t = gk; say.innerHTML = BI() ? `<b>Agent David（房仲）</b>${GREETING_EN}<span class="bi-sub">${GREETING}</span><span class="say-hint">◀ ▶ Move left or right to continue — or tap to close<small>左右移動即可繼續（或點一下關閉）</small></span>` : `<b>David（房仲）</b>${GREETING}<span class="say-hint">◀ ▶ 左右移動即可繼續（或點一下關閉）</span>`; }   // 雙語：英文為主、中文小字在下；最下面提醒怎麼離開
           say.hidden = false; say.classList.toggle("show", Pz.talking);
         } else { av.root.visible = false; tag.visible = false; say.classList.remove("show"); }
       } else {

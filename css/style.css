@@ -1751,6 +1751,22 @@ body.gate-house .gate h1 .gate-en { display: block; margin-top: 8px; font-size: 
 .bi-sub-i { font-size: .78em; font-weight: 500; opacity: .7; }
 .g-start:has(.bi-sub) { border-radius: 18px; text-align: center; }
 .agent-say .bi-sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,233,184,.22); font-size: .66em; line-height: 1.6; }
+/* 介紹泡泡：可以點掉；最下面提醒「左右移動即可繼續」 */
+.agent-say.show { pointer-events: auto; cursor: pointer; }
+.agent-say .say-hint { display: block; margin-top: 14px; font: 600 12px/1.5 var(--font); letter-spacing: .04em; color: #ffe9b8; opacity: .9; animation: sayHint 1.6s ease-in-out infinite; }
+.agent-say .say-hint small { display: block; font-size: .9em; font-weight: 500; opacity: .75; }
+@keyframes sayHint { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+/* 手機：泡泡縮小、往上移，不蓋住左下角的方向鍵；導覽列與視角按鈕的中文小字收起來，避免擠成好幾排 */
+@media (max-width: 600px) {
+  /* 貼在導覽列正下方（人物在畫面中間、方向鍵在左下，都不會被蓋到） */
+  .agent-say { z-index: 63; top: calc(var(--nav-h, 60px) + 8px); width: calc(100vw - 28px); max-height: 46vh; overflow-y: auto; padding: 12px 14px 10px; border-radius: 18px; font: 600 14px/1.45 var(--font); transform: translate(-50%, -10px) scale(.96); }
+  .agent-say.show { transform: translate(-50%, 0) scale(1); }
+  body:has(.agent-say) .g-start { display: none; }   /* 手機只留房仲這一個歡迎詞：上方那條歡迎字會壓到視角按鈕，關掉泡泡後也不要再跳出來 */
+  .agent-say > b:first-child { margin-bottom: 4px; font-size: 10.5px; letter-spacing: .18em; }
+  .agent-say .bi-sub { margin-top: 8px; padding-top: 8px; font-size: .78em; line-height: 1.5; }
+  .agent-say .say-hint { margin-top: 10px; font-size: 11.5px; }
+  #switchBtn .bi-sub-i, #lockBtn .bi-sub-i, .g-camctl .bi-sub-i { display: none; }
+}
 
 /* ---------- 登入頁：Admin / Guest 勾選 ---------- */
 .gate-mode { display: flex; width: max-content; margin: 0 auto 22px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line); }
