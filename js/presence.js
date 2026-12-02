@@ -83,7 +83,7 @@
       const gone = () => { conns.delete(c); setTimeout(() => { if (Pz && rm.on && !anyOpen()) drop(); }, 4000); };   // 4 秒內沒有任何連線恢復，才當作下線
       c.on("close", gone); c.on("error", gone);
     };
-    Pz.me = me; Pz.greetUntil = performance.now() + 10000;   // 進房間的前 10 秒 David 一定先打招呼
+    Pz.me = me; Pz.greetUntil = performance.now() + 15000; Pz.firstGreet = true; Pz.start = null;   // 進房間先打一次招呼（最多 15 秒，訪客一開始走就收起來）；之後要碰到 David 才再講
     loadPeer().then(() => {
       if (!Pz) return;
       const peer = new window.Peer(ID[me], { debug: 0, config: { iceServers: [      // 跨網路（手機 4G/5G、公司網路）需要中繼，否則兩邊註冊了但連不起來
@@ -137,8 +137,11 @@
           av.root.rotation.y += angDiff(av.root.rotation.y, near ? face : AGENT_SPOT.f) * Math.min(1, dt * 4); av.root.rotation.z = 0; av.root.rotation.x = 0;
           av.update(dt, 0, t); if (av.armR) av.armR.sh.rotation.x = Pz.talking ? -0.5 + Math.sin(t * 2.2) * 0.12 : 0;   // 介紹時手微微抬起
           tag.visible = true; tag.position.set(AGENT_SPOT.x, AGENT_SPOT.y + 2.0, AGENT_SPOT.z);
-          // 房客走近 David 才講話（約 4 公尺內）；走遠（超過 5 公尺）就收回
-          const dist = Math.hypot(m.x - AGENT_SPOT.x, m.z - AGENT_SPOT.z); Pz.talking = Pz.talking ? dist < 5.2 : dist < 4.2;
+          // 介紹泡泡（David 2026-12-02）：進房間顯示一次 —— 訪客開始走動（離起點超過 1 公尺）或 15 秒後收起；
+          // 之後只有「碰到」David（約 1.3 公尺內）才再顯示，離開超過 2 公尺就收回（原本 4 公尺內一直顯示，會擋住畫面）
+          const dist = Math.hypot(m.x - AGENT_SPOT.x, m.z - AGENT_SPOT.z);
+          if (Pz.firstGreet) { if (!Pz.start) Pz.start = { x: m.x, z: m.z }; if (Math.hypot(m.x - Pz.start.x, m.z - Pz.start.z) > 1 || performance.now() > Pz.greetUntil) Pz.firstGreet = false; }
+          Pz.talking = Pz.firstGreet || (Pz.talking && !Pz.wasFirst ? dist < 2.0 : dist < 1.3); Pz.wasFirst = Pz.firstGreet;
           const gk = BI() ? "bi" : "zh"; if (say.__t !== gk) { say.__t = gk; say.innerHTML = BI() ? `<b>David（房仲 · Agent）</b>${GREETING}<span class="bi-en">${GREETING_EN}</span>` : `<b>David（房仲）</b>${GREETING}`; }
           say.hidden = false; say.classList.toggle("show", Pz.talking);
         } else { av.root.visible = false; tag.visible = false; say.classList.remove("show"); }
