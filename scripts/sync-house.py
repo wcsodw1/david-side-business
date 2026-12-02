@@ -19,8 +19,9 @@ sub(r'<body class="locked">', '<body class="locked gate-house house-only">')
 sub(r'\s*<div class="gate-mode".*?</div>', '', flags=re.S)                      # 沒有 Admin / Guest 切換
 sub(r'<h1>David\'s Side Business</h1>', '<h1>House 中山區龍江路</h1>')
 sub(r'(<script src="js/app\.js)', '<script>window.HOUSE_ONLY = true;</script>\n  \\1')
-# house.html 的背景音樂固定是 Lemon（YouTube f5wCZ0-3Eos；首頁與藝廊兩個音源都指到它）
-sub(r'(<script src="data/projects\.js[^"]*"></script>)', '\\1\n  <script>window.SITE.homeMusicYouTube = window.SITE.galleryMusicYouTube = ["f5wCZ0-3Eos"];</script>')
+# house.html 的背景音樂（首頁與藝廊兩個音源都指到它）：聖誕節（2026-12-02）改成 Michael Bublé〈It's Beginning to Look a Lot Like Christmas〉
+# 官方 MV 0bhsXykXxfg，播不了就換官方音訊版 QJ5DOWPGxwg（同一首）。之前是 f5wCZ0-3Eos —— 註解原本寫 Lemon，其實是 JANNABI〈Summer〉
+sub(r'(<script src="data/projects\.js[^"]*"></script>)', '\\1\n  <script>window.SITE.homeMusicYouTube = window.SITE.galleryMusicYouTube = ["0bhsXykXxfg", "QJ5DOWPGxwg"];</script>')
 s = s.replace('<!doctype html>', '<!doctype html>\n<!-- 自動產生自 index.html（scripts/sync-house.py），請不要直接改這個檔 -->', 1)
 (root / "house.html").write_text(s, encoding="utf-8")
 print("house.html written")
