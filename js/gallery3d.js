@@ -1794,7 +1794,8 @@
 
     /* ----- 人物 ----- */
     const GUEST = !!window.GUESTLIKE, AGENT = window.PERSONA === "agent", GG = !!window.GALLERYGUEST;   // 訪客（含房仲 David）：只能在二樓房間走動，屋外全黑、看不到；仍可用各種視角
-    const av = (GUEST || GG) && !AGENT ? buildAvatar(THREE, window.Faces ? window.Faces.opts((window.GUEST_AVATAR === "albert" || window.GUEST_AVATAR === "lyh" ? window.GUEST_AVATAR : "guest")) : undefined) : window.PERSONA === "aeris" && window.Aeris ? window.Aeris.buildPlayer(THREE, (o) => buildAvatar(THREE, o)) : buildAvatar(THREE, window.Faces ? window.Faces.opts(AGENT ? "agent" : "david") : undefined); if ((GUEST || GG) && !AGENT && window.Faces) window.Faces.apply(THREE, av, (window.GUEST_AVATAR === "albert" || window.GUEST_AVATAR === "lyh" ? window.GUEST_AVATAR : "guest")); else if (window.PERSONA !== "aeris" && window.Faces) window.Faces.apply(THREE, av, AGENT ? "agent" : "david"); scene.add(av.root);
+    const GLOOK = ["albert", "lyh", "hammond"].includes(window.GUEST_AVATAR) ? window.GUEST_AVATAR : "guest";   // 訪客各自的外型（faces.js）
+    const av = (GUEST || GG) && !AGENT ? buildAvatar(THREE, window.Faces ? window.Faces.opts(GLOOK) : undefined) : window.PERSONA === "aeris" && window.Aeris ? window.Aeris.buildPlayer(THREE, (o) => buildAvatar(THREE, o)) : buildAvatar(THREE, window.Faces ? window.Faces.opts(AGENT ? "agent" : "david") : undefined); if ((GUEST || GG) && !AGENT && window.Faces) window.Faces.apply(THREE, av, GLOOK); else if (window.PERSONA !== "aeris" && window.Faces) window.Faces.apply(THREE, av, AGENT ? "agent" : "david"); scene.add(av.root);
 
     /* ----- 狀態 ----- */
     const sxOf = (s) => stationsX[s];
@@ -1849,7 +1850,7 @@
 
 
     if (AGENT) root.insertAdjacentHTML("beforeend", '<div class="g-start">你是 <b>David（房仲）</b>：平常站在門口介紹這個房間；訪客進來時你們在同一個空間。</div>');
-    else if (GUEST) root.insertAdjacentHTML("beforeend", '<div class="g-start">歡迎，<b>' + (window.GUEST_NAME || "訪客") + '</b>！你可以在二樓的客廳、主臥室與浴室走動參觀。</div>');
+    else if (GUEST) root.insertAdjacentHTML("beforeend", '<div class="g-start">歡迎，<b>' + (window.GUEST_NAME || "訪客") + '</b>' + (window.GUEST_WITH ? " 和" + window.GUEST_WITH : "") + '！你可以在二樓的客廳、主臥室與浴室走動參觀。</div>');
     else if (GG) root.insertAdjacentHTML("beforeend", '<div class="g-start">歡迎來到 <b>David\'s Gallery</b>！用 WASD 或點地面走路，逛逛各專案的房間。</div>');
     else if (spawn < 0) root.insertAdjacentHTML("beforeend", '<div class="g-start">你在自己的家裡。往東走出家門，沿著小徑走到<b>美術館入口</b>，再走進去。</div>');
     const prompt = root.querySelector("#gPrompt"), dots = [...root.querySelectorAll("#gMap button")], ov = root.querySelector("#gBoardOv");
@@ -2344,6 +2345,7 @@
     if (window.Rooms && !GUEST) try { window.Rooms.mount(ctx); } catch (err) { console.error("主題房間載入失敗：", err); }
     if (window.Animals && !GUEST) try { window.Animals.mount(ctx); } catch (err) { console.error("動物載入失敗：", err); }
     if (window.Presence && !GG) try { window.Presence.mount(ctx); } catch (err) { console.error("兩人同步載入失敗：", err); }
+    if (window.Companion && GUEST && !AGENT) try { window.Companion.mount(ctx); } catch (err) { console.error("同行者載入失敗：", err); }   // 訪客帶伴（例：Hammond 和女友）
 
     S = {
       root, cv, renderer, fpvKey: S_fpvKey, raf: () => cancelAnimationFrame(raf), onKey, clearKeys, resize, refreshBangs, onStore, scene, closeBoard, camera, sun, openBoard, teleport: (x, z, up) => { pos.x = x; pos.z = z; camT.x = x; camT.z = z; if (up !== undefined) { lvl = up ? 1 : 0; py = lvl * UY; } }, getState: () => ({ x: +pos.x.toFixed(2), z: +pos.z.toFixed(2), y: +py.toFixed(2), jy: +jy.toFixed(2), lvl, inside, nearIdx, route: route.length, tgt: route[0] ? [+route[0].x.toFixed(2), +route[0].z.toFixed(2)] : null, sitting, overlay: !ov.hidden, armed: boardArmed }), obstacles, exitRoom: () => { if (inside >= 0) { exitRoom(); return true; } return false; }, skipIntro: () => { if (wake) { wake.skipped = true; wake.t = 99; } }, walkTo: (x, z) => { sitting >= 0 && stand(); goRoute(sternRoute({ x, z })); }, setHour: (h) => { hourOverride = h; applyTime(clockHour()); }, getHour: () => hourNow, stepFrames: (n = 1, ms = 50, cb) => { let nowT = Math.max(performance.now(), last + 1); for (let i = 0; i < n; i++) { nowT += ms; const keep = raf; tick(nowT); cancelAnimationFrame(raf); raf = keep; if (cb) cb(i); } },   // 測試用：面板被藏起來時手動推進畫面

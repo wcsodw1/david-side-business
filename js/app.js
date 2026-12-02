@@ -50,7 +50,13 @@
   const GALLERY_HASH = "549fdf0c2549bbdefb86167a8a822ec88fc03bd4caedb060b62a2050bf71636a";   // 訪客「guest-gallery」密碼（不分大小寫，只存雜湊）：可逛 3D 藝廊，但沒有機器人 / AI 總管 / 專案進度 / 辦公室 / NEWS
   const ALBERT_HASH = "894b099cdfd6e15b4693e9595e7e7ce2331850efca914c90cdbf65b8eea8f6f3";   // 訪客「AlbertYao」的密碼 guest-Albert（不分大小寫，只存雜湊）：來看房的男生訪客，只能在二樓房間走動；外型是男生（黑色立領襯衫）
   const LYH_HASH = "296ae7f3aeb58aabff093df1ca33c1cad410ae4774ae54adf7f169da96a6ca7e";   // 訪客「林彥宏」的密碼 guest-林彥宏（不分大小寫，只存雜湊）：權限同 guest-Albert，只能在二樓房間走動；外型 lyh（黑色飛行外套＋白襯衫）
-  const GUEST_ALT = [ALBERT_HASH, LYH_HASH];
+  const HAMMOND_HASH = "107f21f83d02d4f89209f9cb6e8fd09fcd316c7eaa38fd97e145c71b82583a2d";   // 訪客「Hammond」的密碼 guest-Hammond（不分大小寫，只存雜湊）：和女友一起來看房 —— 登入的人是 Hammond，女友在 3D 裡跟著他走（js/companion.js）；權限同其他房間訪客
+  const GUEST_ALT = [ALBERT_HASH, LYH_HASH, HAMMOND_HASH];
+  const setGuestWho = (h) => {   // 訪客的名字、外型、同行者（登入與重新開網頁都用這一個）
+    window.GUEST_NAME = h === LYJ_HASH ? "林晏如" : h === ALBERT_HASH ? "AlbertYao" : h === LYH_HASH ? "林彥宏" : h === HAMMOND_HASH ? "Hammond" : "訪客";
+    window.GUEST_AVATAR = h === ALBERT_HASH ? "albert" : h === LYH_HASH ? "lyh" : h === HAMMOND_HASH ? "hammond" : "guest";
+    window.GUEST_COMPANION = h === HAMMOND_HASH ? "hgf" : ""; window.GUEST_WITH = h === HAMMOND_HASH ? "女友" : "";
+  };
   const AGENT_HASH = "3cce5ca57826b4509c7d1ffea69aaa803428a73c7838065a249c9c44f3d0e89e";   // 房仲 David 的密碼 guest-agent（只存雜湊）：跟訪客同一個二樓空間；沒人登入時，房仲 David 站在門口講解
   const VIEWER_HASH = "";   // （唯讀客人模式已停用：david-guest 改為一般訪客，專案進度 / AI / 機器人只有 admin 能用）   // 客人（唯讀）密碼 david-guest（不分大小寫，只存雜湊）：只能看辦公室儀表板 / 專案進度表 / 進度總覽 / 專案頁，不能改任何資料、沒有 AI 總管 / NEWS / 3D 藝廊
   window.PERSONA = "david"; window.GUESTLIKE = false; window.VIEWER = false; window.GALLERYGUEST = false;
@@ -360,7 +366,7 @@
           ["David（ADMIN）", "本人", Y, Y, Y, Y, Y, "全部功能；辦公室需再輸入辦公室密碼"],
           ["ARIES（朋友）", "Aeris 玩家模式", Y, N, N, N, N, "粉色角色；可逛 3D 藝廊與家；不能進辦公室、用機器人 / AI 總管（辦公室密碼不對她開放）"],
           ["訪客・藝廊（guest-gallery）", "訪客", Y, N, N, N, N, "可以逛 3D 藝廊與各專案房間；沒有機器人 / AI 總管 / 專案進度 / 辦公室 / NEWS"],
-          ["訪客・房間（guest-LYJ / guest-Albert / guest-林彥宏）", "林晏如、AlbertYao、林彥宏", N, N, N, N, N, "只能在 3D 二樓房間走動，屋外全黑；進不了辦公室、白板、NEWS"],
+          ["訪客・房間（guest-LYJ / guest-Albert / guest-林彥宏 / guest-Hammond）", "林晏如、AlbertYao、林彥宏、Hammond（和女友，兩人一起出現）", N, N, N, N, N, "只能在 3D 二樓房間走動，屋外全黑；進不了辦公室、白板、NEWS"],
           ["房仲（AGENT）", "David（房仲）", N, N, N, N, N, "跟訪客同一個二樓空間；站在門口講解；穿紫色禮賓員制服"],
         ];
         return `<div class="sch-scroll"><table class="sch-t pm-t"><thead><tr><th>角色</th><th>對象</th><th>3D 藝廊</th><th>進度總覽 / 專案頁</th><th>辦公室儀表板</th><th>專案進度表</th><th>改資料 / AI 總管 / NEWS</th><th>說明</th></tr></thead><tbody>${rows.map((r) => `<tr><td class="nm">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td></tr>`).join("")}</tbody></table></div><p class="sch-empty">密碼不顯示在這裡（網站只存雜湊）。機器人、AI 總管、專案進度（白板 / 時程 / 進度總覽）只有 admin（David）能用；訪客、房仲都只進得了 3D 二樓房間。</p>`;
@@ -693,7 +699,7 @@
       window.PERSONA = hv === PASS_HASH ? "david" : ha === GALLERY_HASH ? "gallery" : ha === AGENT_HASH ? "agent" : (ha === GUEST_HASH || GUEST_ALT.includes(ha)) ? "guest" : "aeris";
       window.GUESTLIKE = window.PERSONA === "guest" || window.PERSONA === "agent";
       if (window.PERSONA === "gallery") setGallery();
-      if (window.PERSONA === "guest") { window.GUEST_NAME = ha === LYJ_HASH ? "林晏如" : ha === ALBERT_HASH ? "AlbertYao" : ha === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = ha === ALBERT_HASH ? "albert" : ha === LYH_HASH ? "lyh" : "guest"; } else if (window.PERSONA === "agent") window.GUEST_NAME = "David（房仲）";
+      if (window.PERSONA === "guest") setGuestWho(ha); else if (window.PERSONA === "agent") window.GUEST_NAME = "David（房仲）";
       try { ($("#remember").checked ? localStorage : sessionStorage).setItem(KEY, window.PERSONA === "aeris" ? AERIS_HASH : window.GUESTLIKE || window.GALLERYGUEST ? ha : PASS_HASH); } catch (_) {}
       if (window.GUESTLIKE) gateMode("guest", true); else if (window.PERSONA === "david") gateMode("admin", true);   // 訪客登入 → 這台之後的登入頁預設 Guest；David 登入 → 換回 Admin
       { let sw = false; try { sw = sessionStorage.getItem(SW_KEY) === "1"; sessionStorage.removeItem(SW_KEY); } catch (_) {} if (sw) { freshReload(); return; } }
@@ -735,6 +741,6 @@
   window.__faceEnroll = faceEnroll;
   ["#faceEnroll", "#faceNav"].forEach((q) => { const el = $(q); if (el) el.addEventListener("click", faceEnroll); });
   let ok = false;
-  try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = (!HOUSE_ONLY && (k === PASS_HASH || k === AERIS_HASH)) || k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH || k === AGENT_HASH || (!HOUSE_ONLY && k === GALLERY_HASH); if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || k === ALBERT_HASH || k === LYH_HASH) { window.PERSONA = "guest"; window.GUESTLIKE = true; window.GUEST_NAME = k === LYJ_HASH ? "林晏如" : k === ALBERT_HASH ? "AlbertYao" : k === LYH_HASH ? "林彥宏" : "訪客"; window.GUEST_AVATAR = k === ALBERT_HASH ? "albert" : k === LYH_HASH ? "lyh" : "guest"; } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
+  try { const k = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); ok = (!HOUSE_ONLY && (k === PASS_HASH || k === AERIS_HASH)) || k === GUEST_HASH || k === LYJ_HASH || GUEST_ALT.includes(k) || k === AGENT_HASH || (!HOUSE_ONLY && k === GALLERY_HASH); if (k === GALLERY_HASH) setGallery(); if (k === VIEWER_HASH) setViewer(); if (k === AERIS_HASH) window.PERSONA = "aeris"; if (k === GUEST_HASH || k === LYJ_HASH || GUEST_ALT.includes(k)) { window.PERSONA = "guest"; window.GUESTLIKE = true; setGuestWho(k); } if (k === AGENT_HASH) { window.PERSONA = "agent"; window.GUESTLIKE = true; window.GUEST_NAME = "David（房仲）"; } } catch (_) {}
   if (ok) enter(); else { setTimeout(() => $("#pw").focus(), 50); let sw2 = false; try { sw2 = sessionStorage.getItem(SW_KEY) === "1"; } catch (_) {} if (!sw2 && window.FaceLogin && window.FaceLogin.enrolled() && gateModeNow() === "admin") faceGo(); }
 })();
