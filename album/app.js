@@ -52,6 +52,7 @@ function home() {
     b.onclick = () => { room.classList.add("walk"); doors.style.opacity = 0; setTimeout(() => category(c), 800); };  // 往前走進去
     doors.append(b);
   }
+  const w = document.createElement("a"); w.href = "walk.html"; w.className = "walk3d"; w.innerHTML = "🚶 3D 走進去<small>用手指走進客廳與廚房</small>"; doors.append(w);
   $("note").textContent = "";
 }
 
