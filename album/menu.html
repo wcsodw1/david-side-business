@@ -9,11 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <style>
-<<<<<<< HEAD
 :root{--bg:#0E1301;--ink:#FDF0CA;--mute:#b9ad8f;--gold:#AA7E5C;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
-=======
-:root{--bg:#0e0c0a;--ink:#efe6d6;--mute:#9b9183;--gold:#c9a86a;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
->>>>>>> f187ca4e14e81702bd9edce570cf8902d86035d3
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);padding-bottom:env(safe-area-inset-bottom)}
 a{color:inherit}
@@ -41,6 +37,9 @@ h2 span{font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold)}
 .dish small{display:block;margin-top:4px;color:var(--mute);font-size:15px;font-style:italic}
 .dish .pr{font-size:22px;color:var(--gold);white-space:nowrap}
 .dish .pr:empty::after{content:"—";color:#ffffff30}
+.dish .ph{flex:none;width:76px;height:76px;align-self:center;background:#ffffff10 center/cover;cursor:zoom-in;order:-1}
+#lb{position:fixed;inset:0;background:#000e;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#lb.on{display:flex}#lb img{max-width:94vw;max-height:80vh;object-fit:contain}#lb p{margin:0;font-size:22px}
 .dish{animation:rise .6s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing:.3em;text-transform:uppercase;padding:0 0 40px}
@@ -56,6 +55,7 @@ footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing
   <nav id="tabs"></nav>
   <div id="view"></div>
 </main>
+<div id="lb"><img alt=""><p></p></div>
 <footer>— Cooked at home —</footer>
 <script src="menu-data.js?v=1796456764"></script>
 <script>
@@ -79,8 +79,18 @@ function draw() {
       r.querySelector("small").textContent = d.i + (d.t ? " — " + d.t : "");
       r.querySelector(".pr").textContent = d.s ? d.s.toFixed(2) : "";
       view.append(r);
+      photo(d, r);
     }
   }
+}
+// 照片以菜名當檔名：photos/cooking/menu/<菜名>.jpg（d.img 可指定別的檔名）；有就顯示縮圖，點一下放大
+const PHOTO_DIR = "photos/cooking/menu/", lb = document.getElementById("lb");
+lb.onclick = () => lb.classList.remove("on");
+function photo(d, row) {
+  const src = PHOTO_DIR + encodeURIComponent(d.img || d.n + ".jpg"), im = new Image();
+  im.onload = () => { const t = document.createElement("div"); t.className = "ph"; t.style.backgroundImage = `url("${src}")`;
+    t.onclick = () => { lb.querySelector("img").src = src; lb.querySelector("p").textContent = d.n; lb.classList.add("on"); }; row.prepend(t); };
+  im.src = src;
 }
 draw();
 </script>
