@@ -61,6 +61,7 @@ async function category(c) {
   cat = c; cur = null; setBg(c.bg); title.textContent = c.title;
   $("back").hidden = false; $("newBtn").hidden = false; $("addBtn").hidden = true;
   view.className = "grid albums room-view"; view.innerHTML = "";
+  if (c.menu) card("", "🍽️", "菜單 Menu", `${c.menu.reduce((n, g) => n + g.items.length, 0)} 道菜`, () => menu(c));
   for (const a of c.albums) {
     const f = a.cover || (a.photos[0] && a.photos[0].file);
     card(f ? a.folder + f : "", "🖼️", a.title, `${a.photos.length} 張${a.date ? " · " + a.date : ""}`, () => album({ ...a, kind: "site" }));
@@ -68,6 +69,25 @@ async function category(c) {
   for (const a of local.filter(a => a.cat === c.id))
     card(a.keys.length ? await blobUrl(a.keys[0]) : "", "🖼️", a.title + " 📱", `${a.keys.length} 張`, () => album({ ...a, kind: "local" }));
   $("note").textContent = "📱 本機相簿只存在這支手機，清除瀏覽器資料就會消失。要公開分享請把照片放進 album/photos/ 並更新 albums.js。";
+}
+
+// 菜單：分類 → 菜色（有照片就顯示，點開可放大）
+function menu(c) {
+  cur = { menu: true }; setBg(c.bg); title.textContent = c.title + " 菜單";
+  $("addBtn").hidden = $("newBtn").hidden = true; $("note").textContent = "";
+  view.className = "menu"; view.innerHTML = ""; items = [];
+  for (const g of c.menu) {
+    const h = document.createElement("h2"); h.textContent = g.section; view.append(h);
+    for (const d of g.items) {
+      const row = document.createElement("div"); row.className = "dish";
+      const src = d.img ? (c.menuFolder || "") + d.img : "";
+      row.innerHTML = `<div class="dp"${src ? ` style="background-image:url(${src})"` : ""}>${src ? "" : d.emoji || "🍽️"}</div><div class="di"><b></b><small></small></div><span class="pr"></span>`;
+      row.querySelector("b").textContent = d.name; row.querySelector("small").textContent = d.desc || "";
+      row.querySelector(".pr").textContent = d.price || "";
+      if (src) { const i = items.push({ src, cap: d.name }) - 1; row.querySelector(".dp").onclick = () => lb(i); }
+      view.append(row);
+    }
+  }
 }
 
 // 第三層：照片
