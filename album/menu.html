@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14112b">
+<title>菜單 Menu</title>
+<link rel="stylesheet" href="style.css?v=1796455949">
+<style>
+body{background:#14112b url(img/kitchen.webp) center/cover fixed}
+body::before{content:"";position:fixed;inset:0;background:rgba(20,17,43,.55);z-index:-1}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 0;max-width:560px;margin:0 auto}
+.tabs button{flex:none;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:16px;padding:6px 14px;font-size:14px}
+.tabs button.on{background:#e8718d;border-color:#e8718d}
+.top{max-width:560px;margin:12px auto 0;padding:0 16px;font-size:14px}
+.tag{font-size:11px;opacity:.75;margin-left:6px}
+</style>
+</head>
+<body>
+<header><a id="back" href="index.html">‹ 相簿</a><h1>🍽️ 菜單 Menu</h1></header>
+<div class="top" id="top"></div>
+<div class="tabs" id="tabs"></div>
+<main class="menu" id="view"></main>
+<script src="menu-data.js?v=1796455949"></script>
+<script>
+const M = window.MENU, cats = ["全部", ...new Set(M.dishes.map(d => d.c))];
+let cur = "全部";
+const view = document.getElementById("view"), tabs = document.getElementById("tabs");
+document.getElementById("top").textContent = "🏆 票選 TOP 3：" + M.top.join("、");
+function draw() {
+  tabs.innerHTML = ""; view.innerHTML = "";
+  for (const c of cats) { const b = document.createElement("button"); b.textContent = c; b.className = c === cur ? "on" : ""; b.onclick = () => { cur = c; draw(); }; tabs.append(b); }
+  for (const c of cats.slice(1)) {
+    const ds = M.dishes.filter(d => d.c === c && (cur === "全部" || cur === c)); if (!ds.length) continue;
+    const h = document.createElement("h2"); h.textContent = c; view.append(h);
+    for (const d of ds.sort((a, b) => (b.s || 0) - (a.s || 0))) {
+      const r = document.createElement("div"); r.className = "dish";
+      r.innerHTML = '<div class="di"><b></b><small></small></div><span class="pr"></span>';
+      r.querySelector("b").textContent = d.n;
+      r.querySelector("small").textContent = d.i + (d.t ? " · " + d.t : "");
+      r.querySelector(".pr").textContent = d.s ? "⭐ " + d.s : "";
+      view.append(r);
+    }
+  }
+}
+draw();
+</script>
+</body>
+</html>

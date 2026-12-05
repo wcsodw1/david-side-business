@@ -8,21 +8,7 @@ window.CATEGORIES = [
     icon: "🍳",
     bg: "img/kitchen.webp",   // 進到這個類型後的房間背景
     door: "走進廚房",   // 首頁客廳照片上的按鈕文字
-    // 菜單：每道菜 img 填檔名（放進 photos/cooking/menu/）就會顯示照片；沒填就顯示 emoji。
-    menuFolder: "photos/cooking/menu/",
-    menu: [
-      { section: "主食", items: [
-        { name: "紅燒牛肉麵", desc: "慢燉牛腱，濃郁湯頭", price: "NT$180", emoji: "🍜", img: "" },
-        { name: "蛋炒飯", desc: "粒粒分明，蔥香十足", price: "NT$90", emoji: "🍚", img: "" },
-      ] },
-      { section: "小菜", items: [
-        { name: "涼拌小黃瓜", desc: "蒜味清爽開胃", price: "NT$60", emoji: "🥒", img: "" },
-        { name: "滷蛋", desc: "入味半熟蛋", price: "NT$20", emoji: "🥚", img: "" },
-      ] },
-      { section: "甜點", items: [
-        { name: "豆花", desc: "手工豆花配糖水", price: "NT$50", emoji: "🍮", img: "" },
-      ] },
-    ],
+    menuUrl: "menu.html",   // 獨立菜單頁（資料在 menu-data.js）
     albums: [
       {
         id: "first",
