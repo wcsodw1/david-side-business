@@ -40,6 +40,10 @@ h2 span{font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold)}
 .dish .ph{flex:none;width:76px;height:76px;align-self:center;background:#ffffff10 center/cover;cursor:zoom-in;order:-1}
 #lb{position:fixed;inset:0;background:#000e;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
 #lb.on{display:flex}#lb img{max-width:94vw;max-height:80vh;object-fit:contain}#lb p{margin:0;font-size:22px}
+.set{margin:48px 0 0}.set-h{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid #ffffff30;padding-bottom:10px}
+.set-h .dt{font-size:44px;line-height:1}.set-h .wk{font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold)}.set-h .av{margin-left:auto;font-size:20px;color:var(--gold)}
+.set-p{width:100%;aspect-ratio:16/9;background:#ffffff10 center/cover;margin:12px 0 0;cursor:zoom-in}
+.cat{font:10px/1 sans-serif;letter-spacing:.2em;color:var(--gold);margin-right:8px}
 .dish{animation:rise .6s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing:.3em;text-transform:uppercase;padding:0 0 40px}
@@ -57,40 +61,40 @@ footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing
 </main>
 <div id="lb"><img alt=""><p></p></div>
 <footer>— Cooked at home —</footer>
-<script src="menu-data.js?v=1796456764"></script>
+<script src="menu-data.js?v=1796462943"></script>
 <script>
-const M = window.MENU, names = { "主菜": "Mains 主菜", "副菜": "Sides 副菜", "湯": "Soups 湯", "甜品": "Sweets 甜品" };
-const cats = ["全部", ...new Set(M.dishes.map(d => d.c))];
-let cur = "全部";
-const view = document.getElementById("view"), tabs = document.getElementById("tabs");
+const M = window.MENU, W = ["日", "一", "二", "三", "四", "五", "六"];
+const months = [...new Set(M.sets.map(x => +x.date.slice(5, 7)))].sort((a, b) => b - a);
+let cur = 0;
+const view = document.getElementById("view"), tabs = document.getElementById("tabs"), lb = document.getElementById("lb");
 document.getElementById("top").innerHTML = M.top.map((t, i) => `<div><em>0${i + 1}</em><span></span></div>`).join("");
 document.querySelectorAll("#top span").forEach((el, i) => el.textContent = M.top[i]);
+lb.onclick = () => lb.classList.remove("on");
+const PHOTO_DIR = "photos/cooking/menu/";
+// 依序嘗試：<日期>/<菜名>.jpg → 不分日期的 <菜名>.jpg；找到才顯示
+function probe(list, ok) { const [u, ...rest] = list; if (!u) return; const im = new Image(); im.onload = () => ok(u); im.onerror = () => probe(rest, ok); im.src = u; }
+const url = (...p) => PHOTO_DIR + p.map(encodeURIComponent).join("/");
+function zoom(src, cap) { lb.querySelector("img").src = src; lb.querySelector("p").textContent = cap; lb.classList.add("on"); }
 function draw() {
   tabs.innerHTML = ""; view.innerHTML = "";
-  for (const c of cats) { const b = document.createElement("button"); b.textContent = c === "全部" ? "All 全部" : c; b.className = c === cur ? "on" : ""; b.onclick = () => { cur = c; draw(); }; tabs.append(b); }
-  let n = 0;
-  for (const c of cats.slice(1)) {
-    const ds = M.dishes.filter(d => d.c === c && (cur === "全部" || cur === c)); if (!ds.length) continue;
-    const h = document.createElement("h2"); h.innerHTML = "<span>0" + (++n) + "</span>"; h.append(names[c] || c); view.append(h);
-    for (const d of ds.sort((a, b) => (b.s || 0) - (a.s || 0))) {
+  for (const m of [0, ...months]) { const b = document.createElement("button"); b.textContent = m ? m + "月" : "All 全部"; b.className = m === cur ? "on" : ""; b.onclick = () => { cur = m; draw(); }; tabs.append(b); }
+  for (const st of M.sets.filter(x => !cur || +x.date.slice(5, 7) === cur)) {
+    const dt = new Date(st.date + "T00:00:00"), sc = st.dishes.filter(d => d.s), avg = sc.length ? sc.reduce((a, d) => a + d.s, 0) / sc.length : 0;
+    const el = document.createElement("section"); el.className = "set";
+    el.innerHTML = `<div class="set-h"><span class="dt">${dt.getMonth() + 1}/${dt.getDate()}</span><span class="wk">${dt.getFullYear()} · 週${W[dt.getDay()]} · ${st.dishes.length} 道</span><span class="av">${avg ? "⌀ " + avg.toFixed(2) : ""}</span></div>`;
+    probe([url(st.date, "_全桌.jpg")], u => { const p = document.createElement("div"); p.className = "set-p"; p.style.backgroundImage = `url("${u}")`; p.onclick = () => zoom(u, st.date); el.querySelector(".set-h").after(p); });
+    for (const d of st.dishes) {
       const r = document.createElement("div"); r.className = "dish";
       r.innerHTML = '<div class="di"><b></b><small></small></div><span class="pr"></span>';
       r.querySelector("b").textContent = d.n;
-      r.querySelector("small").textContent = d.i + (d.t ? " — " + d.t : "");
+      r.querySelector("small").innerHTML = `<span class="cat">${d.c}</span>`;
+      r.querySelector("small").append(d.i + (d.t ? " — " + d.t : ""));
       r.querySelector(".pr").textContent = d.s ? d.s.toFixed(2) : "";
-      view.append(r);
-      photo(d, r);
+      el.append(r);
+      probe([url(st.date, d.img || d.n + ".jpg"), url(d.img || d.n + ".jpg")], u => { const t = document.createElement("div"); t.className = "ph"; t.style.backgroundImage = `url("${u}")`; t.onclick = () => zoom(u, d.n); r.prepend(t); });
     }
+    view.append(el);
   }
-}
-// 照片以菜名當檔名：photos/cooking/menu/<菜名>.jpg（d.img 可指定別的檔名）；有就顯示縮圖，點一下放大
-const PHOTO_DIR = "photos/cooking/menu/", lb = document.getElementById("lb");
-lb.onclick = () => lb.classList.remove("on");
-function photo(d, row) {
-  const src = PHOTO_DIR + encodeURIComponent(d.img || d.n + ".jpg"), im = new Image();
-  im.onload = () => { const t = document.createElement("div"); t.className = "ph"; t.style.backgroundImage = `url("${src}")`;
-    t.onclick = () => { lb.querySelector("img").src = src; lb.querySelector("p").textContent = d.n; lb.classList.add("on"); }; row.prepend(t); };
-  im.src = src;
 }
 draw();
 </script>
