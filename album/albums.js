@@ -8,6 +8,7 @@ window.CATEGORIES = [
     icon: "🍳",
     bg: "img/kitchen.webp",   // 進到這個類型後的房間背景
     door: "走進廚房",   // 首頁客廳照片上的按鈕文字
+    menuUrl: "menu.html",   // 獨立菜單頁（資料在 menu-data.js）
     albums: [
       {
         id: "first",

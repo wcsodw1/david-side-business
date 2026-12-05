@@ -39,27 +39,24 @@ function card(cover, icon, name, sub, onclick) {
   d.onclick = onclick; view.append(d);
 }
 
-// 第一層：客廳玄關，每個類型是一扇門（Cooking = 廚房）
+// 第一層：類型（一般網站版面）
 function home() {
-  cat = cur = null; setBg(""); title.textContent = "歡迎回家";
+  cat = cur = null; setBg(""); title.textContent = "相簿";
   $("back").hidden = $("addBtn").hidden = $("newBtn").hidden = true;
-  view.className = ""; view.innerHTML = `<div class="hero"><div class="room"></div><div class="welcome">Welcome Home<small>想吃點什麼？</small></div><div class="doors"></div></div>`;
-  const doors = view.querySelector(".doors"), room = view.querySelector(".room");
+  view.className = "grid albums"; view.innerHTML = "";
   for (const c of window.CATEGORIES) {
     const n = c.albums.length + local.filter(a => a.cat === c.id).length;
-    const b = document.createElement("button");
-    b.innerHTML = `<span>${c.icon}</span>${c.door || c.title}<small>${c.title} · ${n} 本</small>`;
-    b.onclick = () => { room.classList.add("walk"); doors.style.opacity = 0; setTimeout(() => category(c), 800); };  // 往前走進去
-    doors.append(b);
+    card("", c.icon, c.title, `${n} 本相簿`, () => category(c));
   }
   $("note").textContent = "";
 }
 
 // 第二層：類型內的相簿
 async function category(c) {
-  cat = c; cur = null; setBg(c.bg); title.textContent = c.title;
+  cat = c; cur = null; setBg(""); title.textContent = c.title;
   $("back").hidden = false; $("newBtn").hidden = false; $("addBtn").hidden = true;
-  view.className = "grid albums room-view"; view.innerHTML = "";
+  view.className = "grid albums"; view.innerHTML = "";
+  if (c.menuUrl) card("", "🍽️", "菜單 Menu", "查看全部料理", () => { location.href = c.menuUrl; });
   for (const a of c.albums) {
     const f = a.cover || (a.photos[0] && a.photos[0].file);
     card(f ? a.folder + f : "", "🖼️", a.title, `${a.photos.length} 張${a.date ? " · " + a.date : ""}`, () => album({ ...a, kind: "site" }));
