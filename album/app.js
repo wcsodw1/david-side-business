@@ -32,49 +32,69 @@ function shrink(file, max = 1600) {
   });
 }
 
-function card(cover, icon, name, sub, onclick) {
-  const d = document.createElement("div"); d.className = "card";
-  d.innerHTML = `<div class="cv"${cover ? ` style="background-image:url(${cover})"` : ""}>${cover ? "" : icon}</div><b></b><small></small>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const setView = v => { document.body.dataset.v = v; scrollTo(0, 0); };
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+const reveal = () => view.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
+
+function card(cover, icon, name, sub, onclick, parent = view) {
+  const d = document.createElement("div"); d.className = "card rv";
+  d.innerHTML = `<div class="cv"${cover ? ` style="background-image:url('${cover}')"` : ""}>${cover ? "" : `<span>${icon}</span>`}</div><b></b><small></small>`;
   d.querySelector("b").textContent = name; d.querySelector("small").textContent = sub;
-  d.onclick = onclick; view.append(d);
+  d.onclick = onclick; parent.append(d);
 }
 
-// 第一層：類型（一般網站版面）
+// 第一層：全螢幕首頁 + 類型
 function home() {
-  cat = cur = null; setBg(""); title.textContent = "相簿";
+  cat = cur = null; setBg(""); setView("home"); title.textContent = "Album";
   $("back").hidden = $("addBtn").hidden = $("newBtn").hidden = true;
-  view.className = "grid albums"; view.innerHTML = "";
-  for (const c of window.CATEGORIES) {
+  view.className = "home";
+  view.innerHTML = `<section class="hero"><div class="heroimg" style="background-image:url('img/living.webp')"></div>
+    <div class="tl">DAVID</div><div class="br">ALBUM</div>
+    <div class="bl"><p>A quiet collection of meals, places and ordinary days.<br><span>料理、旅行與日常的相簿。</span></p><a class="cta" href="#cats">Explore Albums <i>→</i></a></div></section>
+    <section class="cats" id="cats"><h2 class="rv">Collections<small>類型</small></h2></section>`;
+  const box = view.querySelector(".cats");
+  window.CATEGORIES.forEach((c, i) => {
     const n = c.albums.length + local.filter(a => a.cat === c.id).length;
-    card("", c.icon, c.title, `${n} 本相簿`, () => category(c));
-  }
-  $("note").textContent = "";
+    const d = document.createElement("a"); d.href = "#"; d.className = "cat rv" + (i % 2 ? " alt" : "");
+    d.innerHTML = `<div class="catimg" style="${c.bg ? `background-image:url('${c.bg}')` : ""}"></div><div class="catt"><em>${String(i + 1).padStart(2, "0")}</em><b>${esc(c.title.replace(/ .*/, ""))}</b><span>${esc(c.title.replace(/^\S+\s*/, ""))} · ${n} ${n === 1 ? "album" : "albums"}</span></div>`;
+    d.onclick = e => { e.preventDefault(); category(c); };
+    box.append(d);
+  });
+  $("note").textContent = ""; reveal();
 }
 
 // 第二層：類型內的相簿
 async function category(c) {
-  cat = c; cur = null; setBg(""); title.textContent = c.title;
+  cat = c; cur = null; setBg(""); setView("cat"); title.textContent = c.title;
   $("back").hidden = false; $("newBtn").hidden = false; $("addBtn").hidden = true;
-  view.className = "grid albums"; view.innerHTML = "";
-  if (c.menuUrl) card("", "🍽️", "菜單 Menu", "查看全部料理", () => { location.href = c.menuUrl; });
+  view.className = "list";
+  view.innerHTML = `<div class="pagehead rv"><small>Collection</small><h2>${esc(c.title)}</h2></div><div class="grid albums"></div>`;
+  const g = view.querySelector(".grid");
+  const add = (cover, icon, name, sub, fn) => card(cover, icon, name, sub, fn, g);
+  if (c.menuUrl) add("", "◇", "Menu 菜單", "All dishes 查看全部料理", () => { location.href = c.menuUrl; });
   for (const a of c.albums) {
     const f = a.cover || (a.photos[0] && a.photos[0].file);
-    card(f ? a.folder + f : "", "🖼️", a.title, `${a.photos.length} 張${a.date ? " · " + a.date : ""}`, () => album({ ...a, kind: "site" }));
+    add(f ? a.folder + f : "", "◌", a.title, `${a.photos.length} photos${a.date ? " · " + a.date : ""}`, () => album({ ...a, kind: "site" }));
   }
   for (const a of local.filter(a => a.cat === c.id))
-    card(a.keys.length ? await blobUrl(a.keys[0]) : "", "🖼️", a.title + " 📱", `${a.keys.length} 張`, () => album({ ...a, kind: "local" }));
-  $("note").textContent = "📱 本機相簿只存在這支手機，清除瀏覽器資料就會消失。要公開分享請把照片放進 album/photos/ 並更新 albums.js。";
+    add(a.keys.length ? await blobUrl(a.keys[0]) : "", "◌", a.title + " ·device", `${a.keys.length} photos`, () => album({ ...a, kind: "local" }));
+  $("note").textContent = "Device albums stay on this phone only. To publish, put photos in album/photos/ and update albums.js. 本機相簿只存在這支手機。";
+  reveal();
 }
 
 // 第三層：照片
 async function album(a) {
-  cur = a; setBg(""); title.textContent = a.title;
+  cur = a; setBg(""); setView("album"); title.textContent = a.title;
   $("addBtn").hidden = a.kind !== "local"; $("newBtn").hidden = true;
-  view.className = "grid"; view.innerHTML = ""; items = [];
+  view.className = "list"; items = [];
   if (a.kind === "site") items = a.photos.map(p => ({ src: a.folder + p.file, cap: p.caption || "" }));
   else for (const k of a.keys) items.push({ src: await blobUrl(k), cap: "", key: k });
-  if (!items.length) view.innerHTML = `<div class="empty">還沒有照片<br>${a.kind === "local" ? "按右上角「＋ 加照片」" : "把照片放進資料夾並更新 albums.js"}</div>`;
-  items.forEach((it, i) => { const d = document.createElement("div"); d.className = "ph"; d.style.backgroundImage = `url(${it.src})`; d.onclick = () => lb(i); view.append(d); });
+  view.innerHTML = `<div class="pagehead rv"><small>${esc(cat ? cat.title : "")}${a.date ? " · " + esc(a.date) : ""}</small><h2>${esc(a.title)}</h2></div>`;
+  if (!items.length) { view.insertAdjacentHTML("beforeend", `<div class="empty rv"><i>No photos yet</i><p>${a.kind === "local" ? "Tap “Add photos” to start this album.<br>按右上角「Add photos」加入第一張照片。" : "Put photos in this album’s folder and list them in albums.js.<br>把照片放進資料夾並更新 albums.js。"}</p></div>`); }
+  else { const m = document.createElement("div"); m.className = "masonry"; view.append(m);
+    items.forEach((it, i) => { const im = document.createElement("img"); im.src = it.src; im.loading = "lazy"; im.alt = it.cap; im.className = "rv"; im.onclick = () => lb(i); m.append(im); }); }
+  reveal();
 }
 
 function lb(i) {
@@ -91,6 +111,7 @@ document.addEventListener("keydown", e => {
 });
 let sx; $("lb").addEventListener("touchstart", e => sx = e.touches[0].clientX);
 $("lb").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) lb(idx + (dx < 0 ? 1 : -1)); });
+$("brand").onclick = e => { e.preventDefault(); home(); };
 $("back").onclick = e => { e.preventDefault(); cur ? category(cat) : home(); };
 
 $("newBtn").onclick = () => {
