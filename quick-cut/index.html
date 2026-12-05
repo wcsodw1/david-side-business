@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>快剪 QuickCut — AI 自動剪短影音</title>
+<meta name="description" content="丟進影片，自動刪停頓、轉直式、加字幕和配樂。全部在你的手機或電腦上處理，影片不會上傳。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#121318">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="快剪">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><img src="icons/icon-192.png" alt=""><div><b>快剪 QuickCut</b><span>丟進影片，自動剪成短影音</span></div></div>
+  <span class="private">🔒 影片只在你的裝置上處理，不會上傳</span>
+</header>
+
+<main class="layout">
+  <!-- 左：預覽 -->
+  <section class="stage">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="empty" id="empty">
+        <div class="big">🎬</div>
+        <p>先在「① 匯入影片」選影片</p>
+        <small>講話的影片：自動刪掉停頓、挑重點<br>空間／產品空景：跟著配樂節拍剪成精華</small>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="btnPreview" class="ghost" disabled>▶ 預覽</button>
+      <button id="btnStop" class="ghost" hidden>■ 停止</button>
+      <button id="btnExport" class="primary" disabled>⬇ 輸出影片</button>
+    </div>
+    <div class="status" id="status" hidden><div class="msg" id="statusMsg"></div><div class="bar"><i id="statusBar"></i></div></div>
+    <div class="result" id="result" hidden>
+      <h3>✅ 影片完成</h3>
+      <video id="outVideo" controls playsinline></video>
+      <div class="row">
+        <a id="btnDownload" class="primary btn" download>⬇ 下載影片</a>
+        <button id="btnShare" class="ghost" hidden>分享／存到相簿</button>
+        <button id="btnSrt" class="ghost">下載字幕 SRT</button>
+      </div>
+      <p class="hint" id="resultHint"></p>
+    </div>
+  </section>
+
+  <!-- 右：設定 -->
+  <section class="panel">
+    <details open class="card" id="cardImport">
+      <summary>① 匯入影片</summary>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="video/*,.mov,.mp4,.m4v,.webm" multiple>
+        <b>＋ 選擇影片</b><span>可以一次選多段（依選的順序接起來）</span>
+      </label>
+      <div id="sources" class="sources"></div>
+    </details>
+
+    <details open class="card" id="cardEdit">
+      <summary>② 自動剪輯</summary>
+      <div class="field">
+        <label>剪法</label>
+        <div class="seg" id="mode">
+          <button data-v="short" class="on">剪成短影音</button>
+          <button data-v="trim">只刪停頓（保留全部內容）</button>
+        </div>
+      </div>
+      <div class="field" id="fieldLen">
+        <label>目標長度</label>
+        <div class="seg" id="target">
+          <button data-v="15">15 秒</button><button data-v="20" class="on">20 秒</button><button data-v="30">30 秒</button><button data-v="60">60 秒</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>停頓判斷 <small id="sensLabel">標準</small></label>
+        <input type="range" id="sens" min="0" max="1" step="0.05" value="0.5">
+        <small class="hint">往右：刪得更多（連小聲的部分也當停頓）；往左：保留更多。</small>
+      </div>
+      <div class="field">
+        <label>畫面比例</label>
+        <div class="seg" id="ratio">
+          <button data-v="9:16" class="on">9:16 直式</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="orig">原比例</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>橫式影片轉直式時</label>
+        <div class="seg" id="fit">
+          <button data-v="blur" class="on">完整畫面＋模糊背景</button><button data-v="crop">放大裁切置中</button>
+        </div>
+      </div>
+      <div class="timeline-head"><b>時間軸</b><span id="summary"></span></div>
+      <div id="timeline" class="timeline"><p class="hint">匯入影片後會出現。點色塊可以切換「用／不用」這一段。</p></div>
+      <button id="btnReauto" class="ghost small" disabled>↻ 重新自動剪</button>
+    </details>
+
+    <details open class="card">
+      <summary>③ 標題與字幕</summary>
+      <div class="field"><label>開頭大標題（吸睛句）</label><input id="title" type="text" maxlength="40" placeholder="例：30 坪老屋翻新，預算只花這樣"></div>
+      <div class="field"><label>帳號／品牌浮水印</label><input id="brand" type="text" maxlength="30" placeholder="例：@enlight.space"></div>
+      <div class="field">
+        <label>字幕樣式</label>
+        <div class="seg" id="subStyle">
+          <button data-v="outline" class="on">白字黑框</button><button data-v="yellow">黃字</button><button data-v="box">黑底白字</button><button data-v="off">不顯示</button>
+        </div>
+      </div>
+      <div class="ai-box">
+        <b>🤖 AI 自動聽打字幕</b>
+        <p class="hint">在你的裝置上跑 Whisper 語音辨識。第一次要下載模型（約 40–250 MB，建議用 Wi-Fi），之後會記住。手機比較慢，長片建議用電腦。</p>
+        <div class="row">
+          <select id="model">
+            <option value="onnx-community/whisper-tiny">快速（tiny，約 40 MB）</option>
+            <option value="onnx-community/whisper-base" selected>標準（base，約 80 MB）</option>
+            <option value="onnx-community/whisper-small">準確（small，約 250 MB，建議電腦）</option>
+          </select>
+          <button id="btnAsr" class="primary small" disabled>產生字幕</button>
+        </div>
+      </div>
+      <details class="sub-details">
+        <summary>沒網路或 AI 不準？貼上講稿自動對時間</summary>
+        <textarea id="script" rows="4" placeholder="一行一句，會依字數平均分配到成片的講話片段上"></textarea>
+        <button id="btnScript" class="ghost small" disabled>套用講稿</button>
+      </details>
+      <div id="subs" class="subs"></div>
+    </details>
+
+    <details open class="card">
+      <summary>④ 配樂與音量</summary>
+      <div class="field"><label>配樂</label>
+        <select id="bgm"></select>
+        <label class="upload-music">或上傳自己的音樂 <input type="file" id="bgmFile" accept="audio/*"></label>
+        <small class="hint">內建配樂是程式即時合成的，沒有版權問題。上傳的音樂請確認你有權使用。</small>
+      </div>
+      <div class="field"><label>原音音量 <small id="voiceVolLabel">100%</small></label><input type="range" id="voiceVol" min="0" max="1.5" step="0.05" value="1"></div>
+      <div class="field"><label>配樂音量 <small id="bgmVolLabel">15%</small></label><input type="range" id="bgmVol" min="0" max="1" step="0.01" value="0.15"></div>
+    </details>
+
+    <details class="card">
+      <summary>⑤ 輸出設定</summary>
+      <div class="field">
+        <label>畫質</label>
+        <div class="seg" id="quality"><button data-v="1080" class="on">1080p（清楚）</button><button data-v="720">720p（較快、較省電）</button></div>
+      </div>
+      <p class="hint">輸出時會「實際播放一遍」來錄成影片，所以 20 秒的成片大約要 20 秒。輸出時請不要切換到別的 App 或關掉螢幕。</p>
+    </details>
+
+    <p class="foot">📱 iPhone 加到主畫面：用 Safari 開啟 → 分享 → 加入主畫面<br>快剪 QuickCut · David's Side Business<br><a href="../">← 回網站首頁</a></p>
+  </section>
+</main>
+
+<div id="stash" class="stash" aria-hidden="true"></div>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>

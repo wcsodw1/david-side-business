@@ -77,8 +77,9 @@ window.PROJECTS = [
       {name:"剪輯與調色",pri:"P1",owner:"David",status:"To Do",progress:0,start:"2026-11-23",end:"2026-12-04",note:""},
       {name:"輸出成片與封面",pri:"P2",owner:"David",status:"To Do",progress:0,start:"2026-12-04",end:"2026-12-11",note:""},
     ],   // 預設時程（草案，可在白板「時程」分頁改）
-    links: [],
+    links: [{ label: "快剪 QuickCut（AI 自動剪短影音）", url: "quick-cut/" }],
     updates: [
+      { date: "2026-12-05", title: "快剪 QuickCut 上線", text: "網頁版 AI 自動剪輯：自動刪停頓、挑重點剪成 15–60 秒短影音、轉 9:16 直式、標題＋字幕＋浮水印、內建免版權配樂，手機 Safari 也能用，影片不會上傳。" },
       { date: "2026-11-12", title: "專案頁建立", text: "加入 David's Side Business 平台，之後在這裡記錄進度。" },
     ],
   },
