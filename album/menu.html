@@ -44,6 +44,10 @@ h2 span{font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold)}
 .set-h .dt{font-size:44px;line-height:1}.set-h .wk{font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold)}.set-h .av{margin-left:auto;font-size:20px;color:var(--gold)}
 .set-p{width:100%;aspect-ratio:16/9;background:#ffffff10 center/cover;margin:12px 0 0;cursor:zoom-in}
 .cat{font:10px/1 sans-serif;letter-spacing:.2em;color:var(--gold);margin-right:8px}
+.st{position:relative;display:inline-block;font:14px/1 sans-serif;letter-spacing:2px;color:#ffffff2a;white-space:nowrap}
+.st i{position:absolute;left:0;top:0;overflow:hidden;color:var(--gold);font-style:normal}
+.dish .pr{text-align:right;line-height:1.2}.dish .pr .st{display:block;margin-bottom:3px}.dish .pr .n{display:block}
+.av{text-align:right;white-space:nowrap}.set-h .wk{white-space:nowrap;letter-spacing:.12em;font-size:10px}.set-h .av .st{font-size:12px;letter-spacing:1px}.av .st{margin-right:8px;vertical-align:2px}
 .dish{animation:rise .6s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing:.3em;text-transform:uppercase;padding:0 0 40px}
@@ -61,7 +65,7 @@ footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing
 </main>
 <div id="lb"><img alt=""><p></p></div>
 <footer>— Cooked at home —</footer>
-<script src="menu-data.js?v=1796463977"></script>
+<script src="menu-data.js?v=1796464060"></script>
 <script>
 const M = window.MENU, W = ["日", "一", "二", "三", "四", "五", "六"];
 const months = [...new Set(M.sets.map(x => +x.date.slice(5, 7)))].sort((a, b) => b - a);
@@ -70,6 +74,8 @@ const view = document.getElementById("view"), tabs = document.getElementById("ta
 document.getElementById("top").innerHTML = M.top.map((t, i) => `<div><em>0${i + 1}</em><span></span></div>`).join("");
 document.querySelectorAll("#top span").forEach((el, i) => el.textContent = M.top[i]);
 lb.onclick = () => lb.classList.remove("on");
+// 星星：滿分 5 顆，依分數比例填色（4.75 ≈ 4.75 顆）；後面一定附上數字
+const stars = v => v > 0 ? `<span class="st">★★★★★<i style="width:${Math.min(100, v / 5 * 100)}%">★★★★★</i></span>` : "";
 const PHOTO_DIR = "photos/cooking/menu/";
 // 依序嘗試：<日期>/<菜名>.jpg → 不分日期的 <菜名>.jpg；找到才顯示
 function probe(list, ok) { const [u, ...rest] = list; if (!u) return; const im = new Image(); im.onload = () => ok(u); im.onerror = () => probe(rest, ok); im.src = u; }
@@ -81,7 +87,7 @@ function draw() {
   for (const st of M.sets.filter(x => !cur || +x.date.slice(5, 7) === cur)) {
     const dt = new Date(st.date + "T00:00:00"), sc = st.dishes.filter(d => d.s), avg = sc.length ? sc.reduce((a, d) => a + d.s, 0) / sc.length : 0;
     const el = document.createElement("section"); el.className = "set";
-    el.innerHTML = `<div class="set-h"><span class="dt">${dt.getMonth() + 1}/${dt.getDate()}</span><span class="wk">${dt.getFullYear()} · 週${W[dt.getDay()]} · ${st.dishes.length} 道</span><span class="av">${avg ? "⌀ " + avg.toFixed(2) : ""}</span></div>`;
+    el.innerHTML = `<div class="set-h"><span class="dt">${dt.getMonth() + 1}/${dt.getDate()}</span><span class="wk">${dt.getFullYear()} · 週${W[dt.getDay()]} · ${st.dishes.length} 道</span><span class="av">${avg ? "⌀ " + stars(avg) + avg.toFixed(2) : ""}</span></div>`;
     probe([url(st.date, "_全桌.jpg")], u => { const p = document.createElement("div"); p.className = "set-p"; p.style.backgroundImage = `url("${u}")`; p.onclick = () => zoom(u, st.date); el.querySelector(".set-h").after(p); });
     for (const d of st.dishes) {
       const r = document.createElement("div"); r.className = "dish";
@@ -89,7 +95,7 @@ function draw() {
       r.querySelector("b").textContent = d.n;
       r.querySelector("small").innerHTML = `<span class="cat">${d.c}</span>`;
       r.querySelector("small").append((d.i || "") + (d.t ? (d.i ? " — " : "") + d.t : ""));
-      r.querySelector(".pr").textContent = d.s ? d.s.toFixed(2) : "";
+      r.querySelector(".pr").innerHTML = d.s ? stars(d.s) + `<span class="n">${d.s.toFixed(2)}</span>` : "";
       el.append(r);
       probe([url(st.date, d.img || d.n + ".jpg"), url(d.img || d.n + ".jpg")], u => { const t = document.createElement("div"); t.className = "ph"; t.style.backgroundImage = `url("${u}")`; t.onclick = () => zoom(u, d.n); r.prepend(t); });
     }
