@@ -49,10 +49,9 @@ function home() {
     const n = c.albums.length + local.filter(a => a.cat === c.id).length;
     const b = document.createElement("button");
     b.innerHTML = `<span>${c.icon}</span>${c.door || c.title}<small>${c.title} · ${n} 本</small>`;
-    b.onclick = () => { room.classList.add("walk"); doors.style.opacity = 0; setTimeout(() => { location.href = "walk.html"; }, 800); };  // 往前走進去，進到 3D 房間
+    b.onclick = () => { room.classList.add("walk"); doors.style.opacity = 0; setTimeout(() => category(c), 800); };  // 往前走進去
     doors.append(b);
   }
-  const w = document.createElement("a"); w.className = "walk3d"; w.innerHTML = "🖼️ 平面相簿<small>不用走路，直接看清單</small>"; w.href = "#list"; w.onclick = e => { e.preventDefault(); category(window.CATEGORIES[0]); }; doors.append(w);
   $("note").textContent = "";
 }
 
