@@ -6,40 +6,74 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14112b">
 <title>菜單 Menu</title>
-<link rel="stylesheet" href="style.css?v=1796455949">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body{background:#14112b url(img/kitchen.webp) center/cover fixed}
-body::before{content:"";position:fixed;inset:0;background:rgba(20,17,43,.55);z-index:-1}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 0;max-width:560px;margin:0 auto}
-.tabs button{flex:none;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:16px;padding:6px 14px;font-size:14px}
-.tabs button.on{background:#e8718d;border-color:#e8718d}
-.top{max-width:560px;margin:12px auto 0;padding:0 16px;font-size:14px}
-.tag{font-size:11px;opacity:.75;margin-left:6px}
+:root{--bg:#0E1301;--ink:#FDF0CA;--mute:#b9ad8f;--gold:#AA7E5C;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit}
+.hero{position:relative;height:62vh;min-height:360px;background:url(img/kitchen.webp) center/cover;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,12,10,.35),rgba(14,12,10,.1) 35%,var(--bg))}
+.back{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));left:20px;font:13px/1 sans-serif;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;opacity:.85}
+.ttl{position:relative;z-index:2;padding:0 24px 28px;max-width:720px;margin:0 auto;width:100%}
+.ttl small{display:block;font:12px/1 sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.ttl h1{margin:0;font-weight:400;font-size:clamp(56px,16vw,104px);line-height:.9;letter-spacing:-.01em}
+.ttl h1 i{color:var(--gold)}
+.ttl p{margin:14px 0 0;color:var(--mute);font-size:17px;font-style:italic}
+main{max-width:720px;margin:0 auto;padding:0 24px 56px}
+.top{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid #ffffff22;margin:8px 0 36px}
+.top div{padding:18px 10px 16px;border-left:1px solid #ffffff22;font-size:17px;line-height:1.3}
+.top div:first-child{border-left:0;padding-left:0}
+.top em{display:block;font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold);font-style:normal;margin-bottom:10px}
+nav{display:flex;gap:22px;overflow-x:auto;margin-bottom:8px;font:12px/1 sans-serif;letter-spacing:.2em;text-transform:uppercase;position:sticky;top:0;background:linear-gradient(var(--bg) 70%,transparent);padding:14px 0;z-index:3}
+nav button{flex:none;background:none;border:0;border-bottom:1px solid transparent;color:var(--mute);padding:0 0 6px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--gold)}
+h2{display:flex;align-items:baseline;gap:14px;font-weight:400;font-size:34px;margin:40px 0 6px}
+h2 span{font:11px/1 sans-serif;letter-spacing:.25em;color:var(--gold)}
+.dish{display:flex;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px solid #ffffff14}
+.dish .di{flex:1;min-width:0}
+.dish b{display:block;font-weight:600;font-size:21px;letter-spacing:.02em}
+.dish small{display:block;margin-top:4px;color:var(--mute);font-size:15px;font-style:italic}
+.dish .pr{font-size:22px;color:var(--gold);white-space:nowrap}
+.dish .pr:empty::after{content:"—";color:#ffffff30}
+.dish{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing:.3em;text-transform:uppercase;padding:0 0 40px}
 </style>
 </head>
 <body>
-<header><a id="back" href="index.html">‹ 相簿</a><h1>🍽️ 菜單 Menu</h1></header>
-<div class="top" id="top"></div>
-<div class="tabs" id="tabs"></div>
-<main class="menu" id="view"></main>
-<script src="menu-data.js?v=1796455949"></script>
+<section class="hero">
+  <a class="back" href="index.html">‹ Album</a>
+  <div class="ttl"><small>David &amp; A · Home Kitchen</small><h1>The <i>Menu</i></h1><p>2026 家常料理紀錄，一道一道慢慢煮。</p></div>
+</section>
+<main>
+  <div class="top" id="top"></div>
+  <nav id="tabs"></nav>
+  <div id="view"></div>
+</main>
+<footer>— Cooked at home —</footer>
+<script src="menu-data.js?v=1796456764"></script>
 <script>
-const M = window.MENU, cats = ["全部", ...new Set(M.dishes.map(d => d.c))];
+const M = window.MENU, names = { "主菜": "Mains 主菜", "副菜": "Sides 副菜", "湯": "Soups 湯", "甜品": "Sweets 甜品" };
+const cats = ["全部", ...new Set(M.dishes.map(d => d.c))];
 let cur = "全部";
 const view = document.getElementById("view"), tabs = document.getElementById("tabs");
-document.getElementById("top").textContent = "🏆 票選 TOP 3：" + M.top.join("、");
+document.getElementById("top").innerHTML = M.top.map((t, i) => `<div><em>0${i + 1}</em><span></span></div>`).join("");
+document.querySelectorAll("#top span").forEach((el, i) => el.textContent = M.top[i]);
 function draw() {
   tabs.innerHTML = ""; view.innerHTML = "";
-  for (const c of cats) { const b = document.createElement("button"); b.textContent = c; b.className = c === cur ? "on" : ""; b.onclick = () => { cur = c; draw(); }; tabs.append(b); }
+  for (const c of cats) { const b = document.createElement("button"); b.textContent = c === "全部" ? "All 全部" : c; b.className = c === cur ? "on" : ""; b.onclick = () => { cur = c; draw(); }; tabs.append(b); }
+  let n = 0;
   for (const c of cats.slice(1)) {
     const ds = M.dishes.filter(d => d.c === c && (cur === "全部" || cur === c)); if (!ds.length) continue;
-    const h = document.createElement("h2"); h.textContent = c; view.append(h);
+    const h = document.createElement("h2"); h.innerHTML = "<span>0" + (++n) + "</span>"; h.append(names[c] || c); view.append(h);
     for (const d of ds.sort((a, b) => (b.s || 0) - (a.s || 0))) {
       const r = document.createElement("div"); r.className = "dish";
       r.innerHTML = '<div class="di"><b></b><small></small></div><span class="pr"></span>';
       r.querySelector("b").textContent = d.n;
-      r.querySelector("small").textContent = d.i + (d.t ? " · " + d.t : "");
-      r.querySelector(".pr").textContent = d.s ? "⭐ " + d.s : "";
+      r.querySelector("small").textContent = d.i + (d.t ? " — " + d.t : "");
+      r.querySelector(".pr").textContent = d.s ? d.s.toFixed(2) : "";
       view.append(r);
     }
   }
