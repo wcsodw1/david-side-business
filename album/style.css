@@ -32,3 +32,6 @@ h1{flex:1;margin:0;font-size:20px;font-weight:600}
 .doors button{background:rgba(255,255,255,.18);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:16px;padding:12px 22px;font-size:17px;cursor:pointer;text-align:center}
 .doors button span{display:block;font-size:26px}
 .doors small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+#bg{position:fixed;inset:0;z-index:-1;background:center/cover;opacity:0;transition:opacity .6s}
+#bg.on{opacity:1;animation:enter 1.4s ease-out}
+#bg.on::after{content:"";position:absolute;inset:0;background:rgba(20,17,43,.62)}

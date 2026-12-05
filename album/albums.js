@@ -6,6 +6,7 @@ window.CATEGORIES = [
     id: "cooking",
     title: "Cooking 廚藝",
     icon: "🍳",
+    bg: "img/kitchen.webp",   // 進到這個類型後的房間背景
     door: "走進廚房",   // 首頁客廳照片上的按鈕文字
     albums: [
       {

@@ -1,6 +1,7 @@
 // 內建相簿（albums.js，公開）＋ 本機相簿（存在這支手機的 IndexedDB，只有自己看得到）
 const $ = id => document.getElementById(id);
-const view = $("view"), title = $("title");
+const view = $("view"), title = $("title"), bg = $("bg");
+const setBg = url => { bg.style.backgroundImage = url ? `url(${url})` : ""; bg.className = url ? "on" : ""; };
 let db, local = JSON.parse(localStorage.getItem("localAlbums") || "[]");
 let cat = null, cur = null, items = [], idx = 0;
 
@@ -40,7 +41,7 @@ function card(cover, icon, name, sub, onclick) {
 
 // 第一層：客廳玄關，每個類型是一扇門（Cooking = 廚房）
 function home() {
-  cat = cur = null; title.textContent = "歡迎回家";
+  cat = cur = null; setBg(""); title.textContent = "歡迎回家";
   $("back").hidden = $("addBtn").hidden = $("newBtn").hidden = true;
   view.className = ""; view.innerHTML = `<div class="hero"><div class="room"></div><div class="welcome">Welcome Home<small>想吃點什麼？</small></div><div class="doors"></div></div>`;
   const doors = view.querySelector(".doors"), room = view.querySelector(".room");
@@ -56,7 +57,7 @@ function home() {
 
 // 第二層：類型內的相簿
 async function category(c) {
-  cat = c; cur = null; title.textContent = c.title;
+  cat = c; cur = null; setBg(c.bg); title.textContent = c.title;
   $("back").hidden = false; $("newBtn").hidden = false; $("addBtn").hidden = true;
   view.className = "grid albums"; view.innerHTML = "";
   for (const a of c.albums) {
@@ -70,7 +71,7 @@ async function category(c) {
 
 // 第三層：照片
 async function album(a) {
-  cur = a; title.textContent = a.title;
+  cur = a; setBg(""); title.textContent = a.title;
   $("addBtn").hidden = a.kind !== "local"; $("newBtn").hidden = true;
   view.className = "grid"; view.innerHTML = ""; items = [];
   if (a.kind === "site") items = a.photos.map(p => ({ src: a.folder + p.file, cap: p.caption || "" }));
