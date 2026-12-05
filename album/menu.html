@@ -61,7 +61,7 @@ footer{text-align:center;color:var(--mute);font:11px/1 sans-serif;letter-spacing
 </main>
 <div id="lb"><img alt=""><p></p></div>
 <footer>— Cooked at home —</footer>
-<script src="menu-data.js?v=1796462943"></script>
+<script src="menu-data.js?v=1796463977"></script>
 <script>
 const M = window.MENU, W = ["日", "一", "二", "三", "四", "五", "六"];
 const months = [...new Set(M.sets.map(x => +x.date.slice(5, 7)))].sort((a, b) => b - a);
@@ -88,7 +88,7 @@ function draw() {
       r.innerHTML = '<div class="di"><b></b><small></small></div><span class="pr"></span>';
       r.querySelector("b").textContent = d.n;
       r.querySelector("small").innerHTML = `<span class="cat">${d.c}</span>`;
-      r.querySelector("small").append(d.i + (d.t ? " — " + d.t : ""));
+      r.querySelector("small").append((d.i || "") + (d.t ? (d.i ? " — " : "") + d.t : ""));
       r.querySelector(".pr").textContent = d.s ? d.s.toFixed(2) : "";
       el.append(r);
       probe([url(st.date, d.img || d.n + ".jpg"), url(d.img || d.n + ".jpg")], u => { const t = document.createElement("div"); t.className = "ph"; t.style.backgroundImage = `url("${u}")`; t.onclick = () => zoom(u, d.n); r.prepend(t); });
