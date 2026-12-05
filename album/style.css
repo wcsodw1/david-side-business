@@ -47,3 +47,16 @@ h1{flex:1;margin:0;font-size:20px;font-weight:600}
 .dp{flex:none;width:72px;height:72px;border-radius:10px;background:rgba(255,255,255,.12) center/cover;display:flex;align-items:center;justify-content:center;font-size:34px}
 .di{flex:1;min-width:0}.di b{display:block;font-size:16px}.di small{opacity:.7}
 .pr{color:#ffb4c8;font-weight:600;white-space:nowrap}
+
+/* ===== 編輯風外觀（電影感：暖黑底、襯線字、細線、金色點綴） ===== */
+:root{--gold:#c9a86a;--serif:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
+body{background:#0e0c0a;font-family:var(--serif)}
+header{background:rgba(14,12,10,.85);border-bottom:1px solid #ffffff14}
+h1{font-weight:400;font-size:22px;letter-spacing:.04em}
+#back{color:var(--gold);font-size:14px;letter-spacing:.15em}
+.add{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:2px;letter-spacing:.1em}
+.room-view .card{border-radius:2px;border:1px solid #ffffff30;background:rgba(14,12,10,.55)}
+.room-view .card .cv{border-radius:0}
+.card b{font-weight:600;letter-spacing:.03em}
+.doors button{border-radius:2px;letter-spacing:.1em;font-family:var(--serif)}
+.welcome{font-weight:400;letter-spacing:.02em}
