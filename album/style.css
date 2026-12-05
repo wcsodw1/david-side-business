@@ -34,4 +34,9 @@ h1{flex:1;margin:0;font-size:20px;font-weight:600}
 .doors small{display:block;font-size:11px;opacity:.75;margin-top:2px}
 #bg{position:fixed;inset:0;z-index:-1;background:center/cover;opacity:0;transition:opacity .6s}
 #bg.on{opacity:1;animation:enter 1.4s ease-out}
-#bg.on::after{content:"";position:absolute;inset:0;background:rgba(20,17,43,.62)}
+#bg.on::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,17,43,.25),transparent 30%,transparent 45%,rgba(20,17,43,.88))}
+
+.room-view{min-height:calc(100vh - 64px - env(safe-area-inset-top));align-content:end;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.room-view .card{width:150px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:8px}
+.room-view .card .cv{border-radius:10px;background-color:rgba(255,255,255,.12)}
+.note{position:fixed;left:0;right:0;bottom:0;pointer-events:none;display:none}

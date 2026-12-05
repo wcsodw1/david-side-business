@@ -59,7 +59,7 @@ function home() {
 async function category(c) {
   cat = c; cur = null; setBg(c.bg); title.textContent = c.title;
   $("back").hidden = false; $("newBtn").hidden = false; $("addBtn").hidden = true;
-  view.className = "grid albums"; view.innerHTML = "";
+  view.className = "grid albums room-view"; view.innerHTML = "";
   for (const a of c.albums) {
     const f = a.cover || (a.photos[0] && a.photos[0].file);
     card(f ? a.folder + f : "", "🖼️", a.title, `${a.photos.length} 張${a.date ? " · " + a.date : ""}`, () => album({ ...a, kind: "site" }));
