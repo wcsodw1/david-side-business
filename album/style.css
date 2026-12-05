@@ -21,3 +21,14 @@ h1{flex:1;margin:0;font-size:20px;font-weight:600}
 #prev{left:8px}#next{right:8px}
 #del{bottom:20px;right:16px;border-radius:18px!important;width:auto!important;padding:0 16px;font-size:14px!important;height:36px!important}
 #cap{position:absolute;bottom:20px;left:16px;right:90px;font-size:14px}
+.hero{position:relative;height:calc(100vh - 64px - env(safe-area-inset-top));min-height:420px;overflow:hidden}
+.room{position:absolute;inset:0;background:url(img/living.webp) center/cover;animation:enter 1.6s ease-out;transition:transform .8s ease-in,opacity .8s ease-in}
+.room.walk{transform:scale(1.7) translateX(-6%);opacity:0}
+@keyframes enter{from{transform:scale(1.15);opacity:0}to{transform:none;opacity:1}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(20,17,43,.85));pointer-events:none}
+.welcome{position:absolute;z-index:2;left:20px;top:20px;font:600 28px/1.2 "Cormorant Garamond",serif;text-shadow:0 2px 12px #000a}
+.welcome small{display:block;font:14px sans-serif;opacity:.85;margin-top:4px}
+.doors{position:absolute;z-index:2;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 16px;transition:opacity .3s}
+.doors button{background:rgba(255,255,255,.18);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:16px;padding:12px 22px;font-size:17px;cursor:pointer;text-align:center}
+.doors button span{display:block;font-size:26px}
+.doors small{display:block;font-size:11px;opacity:.75;margin-top:2px}

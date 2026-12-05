@@ -38,14 +38,18 @@ function card(cover, icon, name, sub, onclick) {
   d.onclick = onclick; view.append(d);
 }
 
-// 第一層：類型
+// 第一層：客廳玄關，每個類型是一扇門（Cooking = 廚房）
 function home() {
-  cat = cur = null; title.textContent = "相簿";
+  cat = cur = null; title.textContent = "歡迎回家";
   $("back").hidden = $("addBtn").hidden = $("newBtn").hidden = true;
-  view.className = "grid albums"; view.innerHTML = "";
+  view.className = ""; view.innerHTML = `<div class="hero"><div class="room"></div><div class="welcome">Welcome Home<small>想吃點什麼？</small></div><div class="doors"></div></div>`;
+  const doors = view.querySelector(".doors"), room = view.querySelector(".room");
   for (const c of window.CATEGORIES) {
     const n = c.albums.length + local.filter(a => a.cat === c.id).length;
-    card("", c.icon, c.title, `${n} 本相簿`, () => category(c));
+    const b = document.createElement("button");
+    b.innerHTML = `<span>${c.icon}</span>${c.door || c.title}<small>${c.title} · ${n} 本</small>`;
+    b.onclick = () => { room.classList.add("walk"); doors.style.opacity = 0; setTimeout(() => category(c), 800); };  // 往前走進去
+    doors.append(b);
   }
   $("note").textContent = "";
 }

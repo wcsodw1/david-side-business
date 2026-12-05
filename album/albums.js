@@ -6,6 +6,7 @@ window.CATEGORIES = [
     id: "cooking",
     title: "Cooking 廚藝",
     icon: "🍳",
+    door: "走進廚房",   // 首頁客廳照片上的按鈕文字
     albums: [
       {
         id: "first",
@@ -18,5 +19,5 @@ window.CATEGORIES = [
       },
     ],
   },
-  // { id: "travel", title: "Travel 旅行", icon: "✈️", albums: [] },
+  // { id: "travel", title: "Travel 旅行", icon: "✈️", door: "走進書房", albums: [] },
 ];
